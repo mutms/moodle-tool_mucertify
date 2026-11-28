@@ -70,6 +70,14 @@ Feature: Import of historic certification periods
 
     When I click on "Users" "link" in the ".secondary-navigation" "css_element"
     And I click on "Upload history" action from "User actions" dropdown
+    And I upload "admin/tool/mucertify/tests/fixtures/history2.txt" file to "sourcefile" muform filemanager
+    And I press "Continue"
+    And I should see "Step 2 of 3" in the ".muform-wizardbuttons" "css_element"
+    And I press "Back"
+    And I should see "Use Start again to read different data."
+    And I press "Start again"
+    And I click on "Yes" "button" in the ".modal-dialog" "css_element"
+    And I should see "Step 1 of 3" in the ".muform-wizardbuttons" "css_element"
     And I upload "admin/tool/mucertify/tests/fixtures/history1.csv" file to "sourcefile" muform filemanager
     And I press "Continue"
     Then the following muform fields match:
