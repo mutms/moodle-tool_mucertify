@@ -153,6 +153,7 @@ Feature: Import of historic certification periods
     And I should see "Ready to import: 0. Skipped: 3. Problems: 0."
     And "Upload history" "button" should not exist
     And I press "Cancel"
+    And I click on "Yes" "button" in the "Confirm" "dialogue"
     And the following should exist in the mureport:
       | Full name  | Valid from     | Expiration      | Certification status | Source                      |
       | Student 1  | 1/01/20, 00:00 | 31/03/20, 00:00 | Expired              | Automatic cohort assignment |

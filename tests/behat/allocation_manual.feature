@@ -277,6 +277,7 @@ Feature: Manual certification assignment tests
     And I should see "Ready to assign: 0. Skipped: 2. Problems: 3."
     And I should see "The user is already assigned."
     And I press "Cancel"
+    And I click on "Yes" "button" in the "Confirm" "dialogue"
 
     Given I am on the "tool_mucertify > All certifications management" page
     And I follow "Certification 001"
