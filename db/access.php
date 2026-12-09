@@ -29,11 +29,10 @@
 defined('MOODLE_INTERNAL') || die();
 
 $capabilities = [
-
-    /* View certifications in profile of other users */
+    /* View certifications in profiles of other users. */
     'tool/mucertify:viewusercertifications' => [
-        'captype' => 'read',
         'riskbitmask' => RISK_PERSONAL,
+        'captype' => 'read',
         'contextlevel' => CONTEXT_USER,
         'archetypes' => [
             'manager' => CAP_ALLOW,
@@ -41,10 +40,11 @@ $capabilities = [
     ],
 
     /*
-     * Access the certification management UI - needed for certification management capabilities
-     * this allows sidestepping of regular certification visibility rules.
+     * Access the certification management UI, required by all other certification management capabilities,
+     * regular certification visibility rules do not apply.
      */
     'tool/mucertify:view' => [
+        'riskbitmask' => RISK_PERSONAL,
         'captype' => 'read',
         'contextlevel' => CONTEXT_COURSECAT,
         'archetypes' => [
@@ -54,7 +54,7 @@ $capabilities = [
         ],
     ],
 
-    /* Add and Add and update certifications. */
+    /* Add and update certifications. */
     'tool/mucertify:edit' => [
         'captype' => 'write',
         'contextlevel' => CONTEXT_COURSECAT,
@@ -76,11 +76,11 @@ $capabilities = [
     ],
 
     /*
-     * Assign certifications to users manually and restore archived assignments if source allows it.
-     * Also used for approval of assignment requests.
+     * Assign users to certifications manually and restore archived assignments if the source allows it,
+     * also used for approval of assignment requests.
      */
     'tool/mucertify:assign' => [
-        'riskbitmask' => RISK_DATALOSS,
+        'riskbitmask' => RISK_PERSONAL,
         'captype' => 'write',
         'contextlevel' => CONTEXT_COURSECAT,
         'archetypes' => [
@@ -89,9 +89,7 @@ $capabilities = [
         ],
     ],
 
-    /*
-     * Manually delete user assignments and archive user assignments if source allows it
-     */
+    /* Unassign users from certifications and archive assignments if the source allows it. */
     'tool/mucertify:unassign' => [
         'riskbitmask' => RISK_DATALOSS,
         'captype' => 'write',
@@ -103,7 +101,7 @@ $capabilities = [
     ],
 
     /*
-     * All other advanced functionality not intended for regular managers,
+     * Advanced functionality not intended for regular managers,
      * such as temporary certification, stopping of recertification, uploading of history,
      * and managing of certification periods.
      */
