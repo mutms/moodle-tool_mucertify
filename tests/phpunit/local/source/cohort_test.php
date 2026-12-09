@@ -168,6 +168,41 @@ final class cohort_test extends \advanced_testcase {
         $this->assertFalse($DB->record_exists('tool_mucertify_assignment', ['userid' => $user3->id, 'certificationid' => $certification2->id]));
     }
 
+    public function test_fix_assignments_invalid_users(): void {
+        global $DB;
+
+        /** @var \tool_mucertify_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_mucertify');
+        /** @var \tool_muprog_generator $programgenerator */
+        $programgenerator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+
+        $program1 = $programgenerator->create_program();
+
+        $user1 = $this->getDataGenerator()->create_user(['confirmed' => 0]);
+        $user2 = $this->getDataGenerator()->create_user();
+        $user3 = $this->getDataGenerator()->create_user();
+
+        $cohort1 = $this->getDataGenerator()->create_cohort();
+        cohort_add_member($cohort1->id, $user1->id);
+        cohort_add_member($cohort1->id, $user2->id);
+        cohort_add_member($cohort1->id, $user3->id);
+        $DB->set_field('user', 'deleted', 1, ['id' => $user3->id]);
+
+        $certification1 = $generator->create_certification([
+            'sources' => ['cohort' => ['cohortids' => [$cohort1->id]]],
+            'programid1' => $program1->id,
+        ]);
+
+        \tool_mucertify\local\source\cohort::fix_assignments(null, null);
+        $this->assertFalse($DB->record_exists('tool_mucertify_assignment', ['certificationid' => $certification1->id, 'userid' => $user1->id]));
+        $this->assertTrue($DB->record_exists('tool_mucertify_assignment', ['certificationid' => $certification1->id, 'userid' => $user2->id]));
+        $this->assertFalse($DB->record_exists('tool_mucertify_assignment', ['certificationid' => $certification1->id, 'userid' => $user3->id]));
+
+        $DB->set_field('user', 'confirmed', 1, ['id' => $user1->id]);
+        \tool_mucertify\local\source\cohort::fix_assignments($certification1->id, null);
+        $this->assertTrue($DB->record_exists('tool_mucertify_assignment', ['certificationid' => $certification1->id, 'userid' => $user1->id]));
+    }
+
     public function test_fix_assignments_tenant(): void {
         global $DB;
         if (!\tool_mulib\local\mulib::is_mutenancy_available()) {

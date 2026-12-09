@@ -163,12 +163,12 @@ final class cohort extends base {
         $tenantselect = '';
         if (\tool_mulib\local\mulib::is_mutenancy_active()) {
             // System cohorts may contain users from other tenants, ignore them.
-            $tenantjoin = "JOIN {context} cctx ON cctx.id = c.contextid
-                           JOIN {user} u ON u.id = cm.userid";
+            $tenantjoin = "JOIN {context} cctx ON cctx.id = c.contextid";
             $tenantselect = "AND (cctx.tenantid IS NULL OR u.tenantid IS NULL OR u.tenantid = cctx.tenantid)";
         }
         $sql = "SELECT DISTINCT c.id, cm.userid, s.id AS sourceid, ca.id AS assignmentid
                   FROM {cohort_members} cm
+                  JOIN {user} u ON u.id = cm.userid AND u.deleted = 0 AND u.confirmed = 1
                   JOIN {tool_mucertify_src_cohort} psc ON psc.cohortid = cm.cohortid
                   JOIN {tool_mucertify_source} s ON s.id = psc.sourceid
                   JOIN {tool_mucertify_certification} c ON c.id = s.certificationid
