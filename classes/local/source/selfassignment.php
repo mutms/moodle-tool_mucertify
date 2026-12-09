@@ -228,7 +228,7 @@ final class selfassignment extends base {
                 $result .= '; ' . get_string('source_selfassignment_keyrequired', 'tool_mucertify');
             }
             if (isset($data->maxusers)) {
-                $count = $DB->count_records('tool_mucertify_assignment', ['certificationid' => $certification->id, 'sourceid' => $source->id]);
+                $count = $DB->count_records('tool_mucertify_assignment', ['certificationid' => $certification->id]);
                 $a = (object)['count' => $count, 'max' => $data->maxusers];
                 $result .= '; ' . get_string('source_selfassignment_maxusers_status', 'tool_mucertify', $a);
             }

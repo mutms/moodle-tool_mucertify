@@ -142,6 +142,7 @@ final class selfassignment_test extends \advanced_testcase {
             'selfassignment_maxusers' => 2,
         ]);
         $this->assertFalse(\tool_mucertify\local\source\selfassignment::can_user_request($certification1, $source1a, $user2->id));
+        $this->assertStringContainsString('Users 2/2', \tool_mucertify\local\source\selfassignment::render_status_details($certification1, $source1a));
 
         $source1a = \tool_mucertify\local\source\selfassignment::update_source((object)[
             'certificationid' => $certification1->id,

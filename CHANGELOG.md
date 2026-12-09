@@ -37,6 +37,7 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
 ### Fixed
 
+- self assignment status counted only self-assigned users, the user limit applies to all certification assignments
 - custom field names were not formatted in certification and assignment details
 - supervisor copies of notifications linked to the supervisor's own certification page, unassignment notifications did not link to certification management
 - certification certificate page redirected to a missing page when certificates were not available
