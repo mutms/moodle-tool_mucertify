@@ -247,6 +247,44 @@ final class approval_test extends \advanced_testcase {
         $this->assertFalse(approval::can_user_request($certification1, $source1a, $user1->id));
     }
 
+    public function test_notifications_markdown(): void {
+        global $DB;
+
+        /** @var \tool_mucertify_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_mucertify');
+
+        $certification1 = $generator->create_certification(['sources' => ['approval' => []]]);
+        $source1a = $DB->get_record('tool_mucertify_source', ['certificationid' => $certification1->id, 'type' => 'approval'], '*', MUST_EXIST);
+        /** @var \tool_mucatalog_generator $cataloggenerator */
+        $cataloggenerator = $this->getDataGenerator()->get_plugin_generator('tool_mucatalog');
+        $section1 = $cataloggenerator->create_section(['uservisible' => 1, 'status' => \tool_mucatalog\local\util::STATUS_ACTIVE]);
+        $cataloggenerator->create_item(['sectionid' => $section1->id, 'type' => 'certification', 'referenceid' => $certification1->id]);
+
+        $user1 = $this->getDataGenerator()->create_user(['firstname' => '[Evil](javascript:alert(1))']);
+        $manager = $this->getDataGenerator()->create_user();
+        $managerroleid = $DB->get_field('role', 'id', ['shortname' => 'manager'], MUST_EXIST);
+        role_assign($managerroleid, $manager->id, \context_system::instance()->id);
+
+        $sink = $this->redirectMessages();
+        $this->setUser($user1);
+        $request = \tool_mucertify\local\source\approval::request($certification1->id, $source1a->id);
+        $messages = $sink->get_messages_by_component_and_type('tool_mucertify', 'approval_request_notification');
+        $this->assertCount(1, $messages);
+        $message = reset($messages);
+        $this->assertStringContainsString('Evil', $message->fullmessagehtml);
+        $this->assertStringNotContainsString('javascript:', $message->fullmessagehtml);
+        $sink->clear();
+
+        $this->setUser($manager);
+        \tool_mucertify\local\source\approval::reject_request($request->id, '[Reason](javascript:alert(1))');
+        $messages = $sink->get_messages_by_component_and_type('tool_mucertify', 'approval_reject_notification');
+        $this->assertCount(1, $messages);
+        $message = reset($messages);
+        $this->assertStringContainsString('Reason', $message->fullmessagehtml);
+        $this->assertStringNotContainsString('javascript:', $message->fullmessagehtml);
+        $sink->close();
+    }
+
     public function test_delete_request(): void {
         global $DB;
 

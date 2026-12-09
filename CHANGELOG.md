@@ -30,6 +30,10 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
   rows with problems block the upload unless they are skipped
 - reports have an always visible filter bar, the standard filters form is available as Advanced filtering
 
+### Security
+
+- medium severity XSS in certification approval notifications
+
 ### Fixed
 
 - certification notifications and Catalogue visibility tables use the same styling as other management tables
