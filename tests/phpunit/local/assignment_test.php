@@ -508,4 +508,67 @@ final class assignment_test extends \advanced_testcase {
         $this->assertSame($period1->timefrom, $assignment->timecertifiedfrom);
         $this->assertSame($period1->timeuntil, $assignment->timecertifieduntil);
     }
+
+    public function test_assignment_data_cleanup(): void {
+        global $DB;
+
+        /** @var \tool_mucertify_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_mucertify');
+        /** @var \tool_muprog_generator $programgenerator */
+        $programgenerator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+        /** @var \core_customfield_generator $cfgenerator */
+        $cfgenerator = $this->getDataGenerator()->get_plugin_generator('core_customfield');
+
+        $acategory = $cfgenerator->create_category(['component' => 'tool_mucertify', 'area' => 'assignment']);
+        $afield = $cfgenerator->create_field(['categoryid' => $acategory->get('id'), 'shortname' => 'af', 'type' => 'text']);
+        $fieldid = $afield->get('id');
+
+        $program1 = $programgenerator->create_program();
+        $user1 = $this->getDataGenerator()->create_user();
+        $user2 = $this->getDataGenerator()->create_user();
+        $user3 = $this->getDataGenerator()->create_user();
+        $data = [
+            'sources' => ['manual' => []],
+            'programid1' => $program1->id,
+            'periods_due1' => DAYSECS,
+            'periods_windowend1' => ['since' => certification::SINCE_WINDOWSTART, 'delay' => 'P2D'],
+            'periods_expiration1' => ['since' => certification::SINCE_NEVER, 'delay' => null],
+        ];
+        $certification1 = $generator->create_certification($data);
+        $source1 = $DB->get_record('tool_mucertify_source', ['type' => 'manual', 'certificationid' => $certification1->id], '*', MUST_EXIST);
+        $certification2 = $generator->create_certification($data);
+        $source2 = $DB->get_record('tool_mucertify_source', ['type' => 'manual', 'certificationid' => $certification2->id], '*', MUST_EXIST);
+        manual::assign_users($certification1->id, $source1->id, [$user1->id, $user2->id, $user3->id]);
+        manual::assign_users($certification2->id, $source2->id, [$user1->id]);
+
+        $assignments = [];
+        foreach ([$user1, $user2, $user3] as $user) {
+            $assignment = $DB->get_record('tool_mucertify_assignment', ['certificationid' => $certification1->id, 'userid' => $user->id]);
+            $assignments[$user->id] = $assignment;
+            $cfgenerator->add_instance_data($afield, $assignment->id, 'v' . $user->id);
+        }
+        $assignment21 = $DB->get_record('tool_mucertify_assignment', ['certificationid' => $certification2->id, 'userid' => $user1->id]);
+        $cfgenerator->add_instance_data($afield, $assignment21->id, 'x');
+        $this->assertCount(4, $DB->get_records('customfield_data', ['fieldid' => $fieldid]));
+
+        // Assignment deletion.
+        manual::assignment_delete($certification1, $source1, $assignments[$user2->id]);
+        $this->assertFalse($DB->record_exists('customfield_data', ['fieldid' => $fieldid, 'instanceid' => $assignments[$user2->id]->id]));
+        $this->assertCount(3, $DB->get_records('customfield_data', ['fieldid' => $fieldid]));
+
+        // Deleted user.
+        $this->assertTrue($DB->record_exists('tool_mucertify_period', ['userid' => $user3->id]));
+        \delete_user($user3);
+        $this->assertFalse($DB->record_exists('customfield_data', ['fieldid' => $fieldid, 'instanceid' => $assignments[$user3->id]->id]));
+        $this->assertFalse($DB->record_exists('tool_mucertify_assignment', ['userid' => $user3->id]));
+        $this->assertFalse($DB->record_exists('tool_mucertify_period', ['userid' => $user3->id]));
+        $this->assertTrue($DB->record_exists('tool_mucertify_assignment', ['userid' => $user1->id]));
+        $this->assertTrue($DB->record_exists('tool_mucertify_period', ['userid' => $user1->id]));
+        $this->assertCount(2, $DB->get_records('customfield_data', ['fieldid' => $fieldid]));
+
+        // Certification deletion.
+        certification::delete($certification2->id);
+        $this->assertFalse($DB->record_exists('customfield_data', ['fieldid' => $fieldid, 'instanceid' => $assignment21->id]));
+        $this->assertCount(1, $DB->get_records('customfield_data', ['fieldid' => $fieldid]));
+    }
 }

@@ -37,6 +37,7 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
 ### Fixed
 
+- assignment custom field data was not deleted together with assignments, certification data was not deleted together with users
 - certification notifications and Catalogue visibility tables use the same styling as other management tables
 - custom field data context not updated when moving certifications
 - editing of self assignment settings always enabled sign-ups

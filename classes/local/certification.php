@@ -749,6 +749,12 @@ final class certification {
         // Delete notifications configuration and data.
         notification_manager::delete_certification_notifications($certification);
 
+        $handler = \tool_mucertify\customfield\assignment_handler::create();
+        $assignmentids = $DB->get_fieldset_select('tool_mucertify_assignment', 'id', 'certificationid = ?', [$certification->id]);
+        foreach ($assignmentids as $assignmentid) {
+            $handler->delete_instance($assignmentid);
+        }
+        unset($assignmentids);
         $DB->delete_records('tool_mucertify_assignment', ['certificationid' => $certification->id]);
         $sources = $DB->get_records('tool_mucertify_source', ['certificationid' => $certification->id]);
         foreach ($sources as $source) {

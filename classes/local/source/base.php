@@ -509,6 +509,8 @@ abstract class base {
             'tool_mucertify_period',
             ['certificationid' => $assignment->certificationid, 'userid' => $assignment->userid]
         );
+        $handler = \tool_mucertify\customfield\assignment_handler::create();
+        $handler->delete_instance($assignment->id);
         $DB->delete_records('tool_mucertify_assignment', ['id' => $assignment->id]);
 
         \tool_mucertify\event\assignment_deleted::create_from_assignment($certification, $assignment)->trigger();

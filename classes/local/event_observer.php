@@ -50,4 +50,13 @@ final class event_observer {
             $allocation
         );
     }
+
+    /**
+     * User deleted observer.
+     *
+     * @param \core\event\user_deleted $event
+     */
+    public static function user_deleted(\core\event\user_deleted $event): void {
+        assignment::deleted_user_cleanup($event->objectid);
+    }
 }

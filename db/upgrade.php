@@ -214,5 +214,13 @@ function xmldb_tool_mucertify_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026112653, 'tool', 'mucertify');
     }
 
+    if ($oldversion < 2026120653) {
+        // Delete data of deleted users and custom field data of deleted assignments.
+        require_once(__DIR__ . '/upgradelib.php');
+        tool_mucertify_upgrade_purge_orphaned_data();
+
+        upgrade_plugin_savepoint(true, 2026120653, 'tool', 'mucertify');
+    }
+
     return true;
 }

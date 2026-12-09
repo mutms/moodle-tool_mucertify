@@ -230,4 +230,31 @@ final class assignment {
 
         return $DB->record_exists_sql($sql, ['userid' => $userid]);
     }
+
+    /**
+     * Delete all certification data of a deleted user.
+     *
+     * NOTE: issued certificates are kept in tool_certificate.
+     *
+     * @param int $userid
+     * @return void
+     */
+    public static function deleted_user_cleanup(int $userid): void {
+        global $DB;
+
+        $user = $DB->get_record('user', ['id' => $userid]);
+        if ($user && !$user->deleted) {
+            debugging('Invalid deleted user cleanup request!', DEBUG_DEVELOPER);
+            return;
+        }
+
+        $handler = \tool_mucertify\customfield\assignment_handler::create();
+        $assignmentids = $DB->get_fieldset_select('tool_mucertify_assignment', 'id', 'userid = ?', [$userid]);
+        foreach ($assignmentids as $assignmentid) {
+            $handler->delete_instance($assignmentid);
+        }
+        $DB->delete_records('tool_mucertify_period', ['userid' => $userid]);
+        $DB->delete_records('tool_mucertify_assignment', ['userid' => $userid]);
+        $DB->delete_records('tool_mucertify_request', ['userid' => $userid]);
+    }
 }

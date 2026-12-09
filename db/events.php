@@ -37,4 +37,8 @@ $observers = [
         'eventname' => \tool_certificate\event\template_deleted::class,
         'callback' => \tool_mucertify\local\certificate::class . '::template_deleted',
     ],
+    [
+        'eventname' => \core\event\user_deleted::class,
+        'callback' => \tool_mucertify\local\event_observer::class . '::user_deleted',
+    ],
 ];
