@@ -61,7 +61,15 @@ final class unassignment extends base {
         ?stdClass $supervisoruser = null
     ): array {
         $a = parent::get_assignment_placeholders($certification, $source, $assignment, $user, $supervisoruser);
-        $a['certification_url'] = (new \core\url('/admin/tool/mucertify/my/certification.php', ['id' => $certification->id]))->out(false);
+        $context = \context::instance_by_id($certification->contextid);
+        $recipient = $supervisoruser ?? $user;
+        if (has_capability('tool/mucertify:view', $context, $recipient)) {
+            $a['certification_url'] = (new \core\url('/admin/tool/mucertify/management/certification.php', ['id' => $certification->id]))->out(false);
+        } else if ($supervisoruser) {
+            $a['certification_url'] = (new \core\url('/admin/tool/mucertify/my/certification.php', ['id' => $certification->id, 'userid' => $user->id]))->out(false);
+        } else {
+            $a['certification_url'] = (new \core\url('/admin/tool/mucertify/my/certification.php', ['id' => $certification->id]))->out(false);
+        }
         return $a;
     }
 

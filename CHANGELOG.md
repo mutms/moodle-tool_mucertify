@@ -37,6 +37,9 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
 ### Fixed
 
+- custom field names were not formatted in certification and assignment details
+- supervisor copies of notifications linked to the supervisor's own certification page, unassignment notifications did not link to certification management
+- certification certificate page redirected to a missing page when certificates were not available
 - assignment custom field data was not deleted together with assignments, certification data was not deleted together with users
 - certification notifications and Catalogue visibility tables use the same styling as other management tables
 - custom field data context not updated when moving certifications

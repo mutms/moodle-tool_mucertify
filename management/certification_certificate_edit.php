@@ -47,7 +47,7 @@ $context = context::instance_by_id($certification->contextid);
 require_capability('tool/mucertify:edit', $context);
 
 if (!\tool_mucertify\local\certificate::is_available()) {
-    redirect(new \core\url('/admin/tool/mucertify/certification.php', ['id' => $certification->id]));
+    redirect(new \core\url('/admin/tool/mucertify/management/certification.php', ['id' => $certification->id]));
 }
 
 $currenturl = new \core\url('/admin/tool/mucertify/management/certification_certificate_edit.php', ['id' => $id]);
