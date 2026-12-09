@@ -37,6 +37,7 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
 ### Fixed
 
+- approval source did not override get_assigner(), the method was misnamed as get_allocator()
 - self assignment, approval requests and cohort sync assigned users to certifications without a program,
   the first certification period was never created for them
 - notifications were sent from inside database transactions when assigning users, approving requests

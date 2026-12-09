@@ -288,20 +288,19 @@ final class approval extends base {
     }
 
     /**
-     * Returns the user who is responsible for assignment.
-     *
-     * Override if plugin knows anybody better than admin.
+     * Returns the user who is responsible for assignment, usually the user who approved the request.
      *
      * @param stdClass $certification
      * @param stdClass $source
      * @param stdClass $assignment
      * @return stdClass user record
      */
-    public static function get_allocator(stdClass $certification, stdClass $source, stdClass $assignment): stdClass {
+    #[\Override]
+    public static function get_assigner(stdClass $certification, stdClass $source, stdClass $assignment): stdClass {
         global $USER;
 
-        if (!isloggedin()) {
-            // This should not happen, probably some customisation doing manual assignments.
+        if (!isloggedin() || isguestuser()) {
+            // This should not happen, probably some customisation approving requests.
             return parent::get_assigner($certification, $source, $assignment);
         }
 

@@ -371,4 +371,38 @@ final class approval_test extends \advanced_testcase {
         $this->assertTrue($DB->record_exists('tool_mucertify_request', ['id' => $request->id]));
         $this->assertFalse($DB->record_exists('tool_mucertify_assignment', ['certificationid' => $certification1->id]));
     }
+
+    public function test_get_assigner(): void {
+        global $DB;
+
+        /** @var \tool_mucertify_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_mucertify');
+        /** @var \tool_muprog_generator $programgenerator */
+        $programgenerator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+
+        $program1 = $programgenerator->create_program();
+        $user1 = $this->getDataGenerator()->create_user();
+        $user2 = $this->getDataGenerator()->create_user();
+        $admin = get_admin();
+
+        $certification = $generator->create_certification(['programid1' => $program1->id, 'sources' => ['approval' => []]]);
+        $source = $DB->get_record('tool_mucertify_source', ['type' => 'approval', 'certificationid' => $certification->id], '*', MUST_EXIST);
+        $DB->insert_record('tool_mucertify_request', ['sourceid' => $source->id, 'userid' => $user1->id,
+            'timerequested' => time(), 'datajson' => '[]']);
+        $request = $DB->get_record('tool_mucertify_request', ['sourceid' => $source->id, 'userid' => $user1->id], '*', MUST_EXIST);
+        $this->setAdminUser();
+        $assignment = approval::approve_request($request->id);
+
+        $this->setUser(null);
+        $result = approval::get_assigner($certification, $source, $assignment);
+        $this->assertSame($admin->id, $result->id);
+
+        $this->setUser($user2);
+        $result = approval::get_assigner($certification, $source, $assignment);
+        $this->assertSame($user2->id, $result->id);
+
+        $this->setGuestUser();
+        $result = approval::get_assigner($certification, $source, $assignment);
+        $this->assertSame($admin->id, $result->id);
+    }
 }
