@@ -23,6 +23,7 @@ use core_privacy\local\request\approved_contextlist;
 use core_privacy\local\request\approved_userlist;
 use core_privacy\local\request\writer;
 use stdClass;
+use tool_mucertify\privacy\provider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 
@@ -303,5 +304,107 @@ final class provider_test extends \core_privacy\tests\provider_testcase {
         \tool_mucertify\privacy\provider::get_users_in_context($userlist2);
         // The user data in systemcontext should not be deleted.
         $this->assertCount(0, $userlist2);
+    }
+
+    /**
+     * Test requests, custom fields and deleting without notifications.
+     */
+    public function test_requests_customfields(): void {
+        global $DB;
+        $this->resetAfterTest();
+
+        $syscontext = \context_system::instance();
+        $category = $this->getDataGenerator()->create_category();
+        $catcontext = \context_coursecat::instance($category->id);
+        /** @var \tool_mucertify_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_mucertify');
+        /** @var \core_customfield_generator $cfgenerator */
+        $cfgenerator = $this->getDataGenerator()->get_plugin_generator('core_customfield');
+        $acategory = $cfgenerator->create_category(['component' => 'tool_mucertify', 'area' => 'assignment']);
+        $afield = $cfgenerator->create_field(['categoryid' => $acategory->get('id'), 'shortname' => 'af', 'type' => 'text']);
+
+        $user1 = $this->getDataGenerator()->create_user();
+        $user2 = $this->getDataGenerator()->create_user();
+        $certification1 = $generator->create_certification(['contextid' => $syscontext->id, 'sources' => ['manual' => []]]);
+        $certification2 = $generator->create_certification(['contextid' => $catcontext->id, 'sources' => ['approval' => []]]);
+        $source1 = $DB->get_record('tool_mucertify_source', ['certificationid' => $certification1->id, 'type' => 'manual'], '*', MUST_EXIST);
+        \tool_mucertify\local\source\manual::assign_users($certification1->id, $source1->id, [$user1->id]);
+        $assignment1 = $DB->get_record('tool_mucertify_assignment', ['certificationid' => $certification1->id, 'userid' => $user1->id], '*', MUST_EXIST);
+        $cfgenerator->add_instance_data($afield, $assignment1->id, 'some value');
+        $source2 = $DB->get_record('tool_mucertify_source', ['certificationid' => $certification2->id, 'type' => 'approval'], '*', MUST_EXIST);
+        foreach ([$user1, $user2] as $user) {
+            $DB->insert_record('tool_mucertify_request', ['sourceid' => $source2->id, 'userid' => $user->id,
+                'timerequested' => time(), 'datajson' => '[]']);
+        }
+
+        // User with request only is found.
+        $contextids = provider::get_contexts_for_userid($user2->id)->get_contextids();
+        $this->assertEquals([$catcontext->id], array_values($contextids));
+        $contextids = provider::get_contexts_for_userid($user1->id)->get_contextids();
+        $this->assertEqualsCanonicalizing([$syscontext->id, $catcontext->id], $contextids);
+        $userlist = new \core_privacy\local\request\userlist($catcontext, 'tool_mucertify');
+        provider::get_users_in_context($userlist);
+        $this->assertEqualsCanonicalizing([$user1->id, $user2->id], $userlist->get_userids());
+        $userlist = new \core_privacy\local\request\userlist($syscontext, 'tool_mucertify');
+        provider::get_users_in_context($userlist);
+        $this->assertEqualsCanonicalizing([$user1->id], $userlist->get_userids());
+
+        // Export.
+        provider::export_user_data(new approved_contextlist($user1, 'tool_mucertify', [$syscontext->id, $catcontext->id]));
+        $strassignment = get_string('assignments', 'tool_mucertify');
+        $writer = writer::with_context($syscontext);
+        $data = $writer->get_data([$strassignment, $certification1->fullname]);
+        $this->assertSame('some value', $data->assignment->customfields['af']);
+        $this->assertObjectHasProperty('sourcedatajson', $data->assignment);
+        $this->assertObjectHasProperty('evidencejson', $data->assignment);
+        $writer = writer::with_context($catcontext);
+        $data = $writer->get_data([$strassignment, $certification2->fullname, get_string('source_approval_requests', 'tool_mucertify')]);
+        $this->assertNotEmpty($data->request);
+
+        // Requests are exported only from approved contexts.
+        writer::reset();
+        provider::export_user_data(new approved_contextlist($user1, 'tool_mucertify', [$syscontext->id]));
+        $writer = writer::with_context($catcontext);
+        $this->assertFalse($writer->has_any_data());
+
+        // Delete user data without notifications.
+        $sink = $this->redirectMessages();
+        provider::delete_data_for_user(new approved_contextlist($user1, 'tool_mucertify', [$syscontext->id]));
+        $this->assertCount(0, $sink->get_messages());
+        $sink->close();
+        $this->assertFalse($DB->record_exists('tool_mucertify_assignment', ['userid' => $user1->id]));
+        $this->assertFalse($DB->record_exists('customfield_data', ['fieldid' => $afield->get('id')]));
+        $this->assertTrue($DB->record_exists('tool_mucertify_request', ['userid' => $user1->id]));
+
+        provider::delete_data_for_user(new approved_contextlist($user1, 'tool_mucertify', [$catcontext->id]));
+        $this->assertFalse($DB->record_exists('tool_mucertify_request', ['userid' => $user1->id]));
+        $this->assertTrue($DB->record_exists('tool_mucertify_request', ['userid' => $user2->id]));
+
+        // Delete users in context.
+        provider::delete_data_for_users(new approved_userlist($catcontext, 'tool_mucertify', [$user2->id]));
+        $this->assertFalse($DB->record_exists('tool_mucertify_request', ['userid' => $user2->id]));
+    }
+
+    /**
+     * Test deleting of all requests in context.
+     */
+    public function test_delete_data_for_all_users_in_context_requests(): void {
+        global $DB;
+        $this->resetAfterTest();
+
+        $syscontext = \context_system::instance();
+        /** @var \tool_mucertify_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_mucertify');
+        $user1 = $this->getDataGenerator()->create_user();
+        $certification1 = $generator->create_certification(['contextid' => $syscontext->id, 'sources' => ['approval' => []]]);
+        $source1 = $DB->get_record('tool_mucertify_source', ['certificationid' => $certification1->id, 'type' => 'approval'], '*', MUST_EXIST);
+        $DB->insert_record('tool_mucertify_request', ['sourceid' => $source1->id, 'userid' => $user1->id,
+            'timerequested' => time(), 'datajson' => '[]']);
+
+        $sink = $this->redirectMessages();
+        provider::delete_data_for_all_users_in_context($syscontext);
+        $this->assertCount(0, $sink->get_messages());
+        $sink->close();
+        $this->assertFalse($DB->record_exists('tool_mucertify_request', []));
     }
 }

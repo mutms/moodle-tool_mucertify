@@ -37,6 +37,8 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
 ### Fixed
 
+- privacy provider did not export or delete approval requests and assignment custom fields,
+  some assignment and period fields were not exported and data deletion sent unassignment notifications
 - manual assignment upload allowed temporary certification dates without the _tool/mucertify:admin_ capability
 - cohort assignment sync failed when cohorts contained unconfirmed or deleted users
 - self assignment status counted only self-assigned users, the user limit applies to all certification assignments

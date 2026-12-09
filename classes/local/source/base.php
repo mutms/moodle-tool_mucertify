@@ -486,9 +486,10 @@ abstract class base {
      * @param stdClass $certification
      * @param stdClass $source
      * @param stdClass $assignment
+     * @param bool $skipnotify true means do not send unassignment notification, used when deleting personal data
      * @return void
      */
-    final public static function assignment_delete(stdClass $certification, stdClass $source, stdClass $assignment): void {
+    final public static function assignment_delete(stdClass $certification, stdClass $source, stdClass $assignment, bool $skipnotify = false): void {
         global $DB;
 
         if (static::get_type() !== $source->type || $certification->id != $assignment->certificationid || $certification->id != $source->certificationid) {
@@ -518,7 +519,7 @@ abstract class base {
         $trans->allow_commit();
 
         // Notification cannot be done in transaction due to MDL-86370.
-        if ($user) {
+        if ($user && !$skipnotify) {
             \tool_mucertify\local\notification\unassignment::notify_now($user, $certification, $source, $assignment);
         }
         \tool_mucertify\local\notification_manager::delete_assignment_notifications($assignment);

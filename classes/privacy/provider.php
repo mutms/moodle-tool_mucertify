@@ -63,8 +63,14 @@ class provider implements
             [
                 'certificationid' => 'privacy:metadata:field:certificationid',
                 'userid' => 'privacy:metadata:field:userid',
+                'sourceid' => 'privacy:metadata:field:sourceid',
+                'sourcedatajson' => 'privacy:metadata:field:sourcedatajson',
                 'archived' => 'privacy:metadata:field:archived',
                 'timecertifiedtemp' => 'privacy:metadata:field:timecertifiedtemp',
+                'evidencejson' => 'privacy:metadata:field:evidencejson',
+                'timecertifiedfrom' => 'privacy:metadata:field:timecertifiedfrom',
+                'timecertifieduntil' => 'privacy:metadata:field:timecertifieduntil',
+                'timecreated' => 'privacy:metadata:field:timecreated',
             ],
             'privacy:metadata:table:tool_mucertify_assignment'
         );
@@ -74,18 +80,23 @@ class provider implements
             [
                 'certificationid' => 'privacy:metadata:field:certificationid',
                 'userid' => 'privacy:metadata:field:userid',
-                'assignmentid' => 'privacy:metadata:field:assignmentid',
                 'programid' => 'privacy:metadata:field:programid',
                 'timewindowstart' => 'privacy:metadata:field:timewindowstart',
                 'timewindowdue' => 'privacy:metadata:field:timewindowdue',
                 'timewindowend' => 'privacy:metadata:field:timewindowend',
+                'allocationid' => 'privacy:metadata:field:allocationid',
                 'timecertified' => 'privacy:metadata:field:timecertified',
                 'timefrom' => 'privacy:metadata:field:timefrom',
                 'timeuntil' => 'privacy:metadata:field:timeuntil',
                 'timerevoked' => 'privacy:metadata:field:timerevoked',
+                'evidencejson' => 'privacy:metadata:field:evidencejson',
+                'first' => 'privacy:metadata:field:first',
+                'certificateissueid' => 'privacy:metadata:field:certificateissueid',
             ],
             'privacy:metadata:table:tool_mucertify_period'
         );
+
+        $collection->add_subsystem_link('core_customfield', [], 'privacy:metadata:core_customfield');
 
         return $collection;
     }
@@ -108,6 +119,15 @@ class provider implements
         $contextlist = new contextlist();
         $contextlist->add_from_sql($sql, $params);
 
+        $sql = "SELECT ctx.id
+                  FROM {tool_mucertify_certification} c
+                  JOIN {tool_mucertify_source} s ON s.certificationid = c.id
+                  JOIN {tool_mucertify_request} cr ON cr.sourceid = s.id
+                  JOIN {context} ctx ON c.contextid = ctx.id
+                  JOIN {user} u ON u.id = cr.userid AND u.deleted = 0
+                 WHERE u.id = :userid";
+        $contextlist->add_from_sql($sql, $params);
+
         return $contextlist;
     }
 
@@ -126,7 +146,15 @@ class provider implements
                   JOIN {user} u ON u.id = ca.userid AND u.deleted = 0
                  WHERE ctx.id = :contextid";
         $params = ['contextid' => $context->id];
+        $userlist->add_from_sql('id', $sql, $params);
 
+        $sql = "SELECT u.id
+                  FROM {tool_mucertify_certification} c
+                  JOIN {tool_mucertify_source} s ON s.certificationid = c.id
+                  JOIN {tool_mucertify_request} cr ON cr.sourceid = s.id
+                  JOIN {context} ctx ON c.contextid = ctx.id
+                  JOIN {user} u ON u.id = cr.userid AND u.deleted = 0
+                 WHERE ctx.id = :contextid";
         $userlist->add_from_sql('id', $sql, $params);
     }
 
@@ -146,7 +174,9 @@ class provider implements
 
         [$contextsql, $contextparams] = $DB->get_in_or_equal($contextlist->get_contextids(), SQL_PARAMS_NAMED);
 
-        $sql = "SELECT c.contextid, c.fullname, ca.id, ca.certificationid, ca.userid, ca.sourceid, ca.archived, ca.timecreated
+        $sql = "SELECT c.contextid, c.fullname, ca.id, ca.certificationid, ca.userid, ca.sourceid, ca.sourcedatajson,
+                       ca.archived, ca.timecertifiedtemp, ca.evidencejson, ca.timecertifiedfrom, ca.timecertifieduntil,
+                       ca.timecreated
                   FROM {tool_mucertify_certification} c
                   JOIN {tool_mucertify_assignment} ca ON ca.certificationid = c.id
                   JOIN {context} ctx ON c.contextid = ctx.id
@@ -157,10 +187,15 @@ class provider implements
         $params += $contextparams;
 
         $strassignment = get_string('assignments', 'tool_mucertify');
+        $strrequests = get_string('source_approval_requests', 'tool_mucertify');
+        $handler = \tool_mucertify\customfield\assignment_handler::create();
 
         $rs = $DB->get_recordset_sql($sql, $params);
         foreach ($rs as $assignment) {
             // Format dates.
+            $assignment->timecertifiedtemp = \core_privacy\local\request\transform::datetime($assignment->timecertifiedtemp);
+            $assignment->timecertifiedfrom = \core_privacy\local\request\transform::datetime($assignment->timecertifiedfrom);
+            $assignment->timecertifieduntil = \core_privacy\local\request\transform::datetime($assignment->timecertifieduntil);
             $assignment->timecreated = \core_privacy\local\request\transform::datetime($assignment->timecreated);
 
             // Add periods.
@@ -173,6 +208,7 @@ class provider implements
             foreach ($periods as $p) {
                 $period = new \stdClass();
                 $period->programid = $p->programid;
+                $period->allocationid = $p->allocationid;
                 $period->timewindowstart = \core_privacy\local\request\transform::datetime($p->timewindowstart);
                 $period->timewindowdue = \core_privacy\local\request\transform::datetime($p->timewindowdue);
                 $period->timewindowend = \core_privacy\local\request\transform::datetime($p->timewindowend);
@@ -180,7 +216,21 @@ class provider implements
                 $period->timefrom = \core_privacy\local\request\transform::datetime($p->timefrom);
                 $period->timeuntil = \core_privacy\local\request\transform::datetime($p->timeuntil);
                 $period->timerevoked = \core_privacy\local\request\transform::datetime($p->timerevoked);
+                $period->evidencejson = $p->evidencejson;
+                $period->first = $p->first;
+                $period->certificateissueid = $p->certificateissueid;
                 $assignment->periods[] = $period;
+            }
+
+            // Add custom fields.
+            $customfields = [];
+            foreach ($handler->get_instance_data($assignment->id, true) as $data) {
+                if ($data->get('id')) {
+                    $customfields[$data->get_field()->get('shortname')] = $data->export_value();
+                }
+            }
+            if ($customfields) {
+                $assignment->customfields = $customfields;
             }
 
             $certificationcontext = \context::instance_by_id($assignment->contextid);
@@ -191,6 +241,29 @@ class provider implements
             );
         }
         $rs->close();
+
+        // Add user request data.
+        $sql = "SELECT c.contextid, c.fullname, cr.sourceid, cr.datajson, cr.timerequested, cr.timerejected, cr.rejectedby
+                  FROM {tool_mucertify_request} cr
+                  JOIN {user} u ON u.id = cr.userid AND u.deleted = 0
+                  JOIN {tool_mucertify_source} s ON s.id = cr.sourceid
+                  JOIN {tool_mucertify_certification} c ON c.id = s.certificationid
+                 WHERE u.id = :userid AND c.contextid {$contextsql}
+              ORDER BY cr.id ASC";
+        $params = ['userid' => $user->id];
+        $params += $contextparams;
+        $requests = $DB->get_recordset_sql($sql, $params);
+        foreach ($requests as $request) {
+            $request->timerequested = \core_privacy\local\request\transform::datetime($request->timerequested);
+            $request->timerejected = \core_privacy\local\request\transform::datetime($request->timerejected);
+            $certificationcontext = \context::instance_by_id($request->contextid);
+            unset($request->contextid);
+            writer::with_context($certificationcontext)->export_data(
+                [$strassignment, $request->fullname, $strrequests],
+                (object) ['request' => $request]
+            );
+        }
+        $requests->close();
     }
 
     /**
@@ -199,31 +272,21 @@ class provider implements
      * @param \context $context The specific context to delete data for.
      */
     public static function delete_data_for_all_users_in_context(\context $context): void {
-        global $DB;
-
         $sql = "SELECT ca.*
                   FROM {tool_mucertify_certification} c
                   JOIN {tool_mucertify_assignment} ca ON ca.certificationid = c.id
                   JOIN {tool_mucertify_source} s ON s.id = ca.sourceid AND s.certificationid = c.id
-                  JOIN {context} ctx ON c.contextid = ctx.id
-                  JOIN {user} u ON u.id = ca.userid AND u.deleted = 0
-                 WHERE ctx.id = :contextid
-              ORDER BY ca.id ASC, u.id ASC";
+                 WHERE c.contextid = :contextid
+              ORDER BY ca.id ASC";
         $params = ['contextid' => $context->id];
+        self::delete_assignments($sql, $params);
 
-        $allclasses = \tool_mucertify\local\assignment::get_source_classes();
-        $rs = $DB->get_recordset_sql($sql, $params);
-        foreach ($rs as $assignment) {
-            $certification = $DB->get_record('tool_mucertify_certification', ['id' => $assignment->certificationid]);
-            $source = $DB->get_record('tool_mucertify_source', ['id' => $assignment->sourceid]);
-            if (!isset($allclasses[$source->type])) {
-                continue;
-            }
-            /** @var \tool_mucertify\local\source\base $sourceclass */
-            $sourceclass = $allclasses[$source->type];
-            $sourceclass::assignment_delete($certification, $source, $assignment);
-        }
-        $rs->close();
+        $sql = "SELECT cr.id
+                  FROM {tool_mucertify_request} cr
+                  JOIN {tool_mucertify_source} s ON s.id = cr.sourceid
+                  JOIN {tool_mucertify_certification} c ON c.id = s.certificationid
+                 WHERE c.contextid = :contextid";
+        self::delete_requests($sql, $params);
     }
 
     /**
@@ -240,31 +303,23 @@ class provider implements
 
         $user = $contextlist->get_user();
         [$contextsql, $contextparams] = $DB->get_in_or_equal($contextlist->get_contextids(), SQL_PARAMS_NAMED);
+        $params = ['userid' => $user->id];
+        $params += $contextparams;
 
         $sql = "SELECT ca.*
                   FROM {tool_mucertify_certification} c
                   JOIN {tool_mucertify_assignment} ca ON ca.certificationid = c.id
                   JOIN {tool_mucertify_source} s ON s.id = ca.sourceid AND s.certificationid = c.id
-                  JOIN {context} ctx ON c.contextid = ctx.id
-                  JOIN {user} u ON u.id = ca.userid AND u.deleted = 0
-                 WHERE u.id = :userid AND ctx.id {$contextsql}
+                 WHERE ca.userid = :userid AND c.contextid {$contextsql}
               ORDER BY ca.id ASC";
-        $params = ['userid' => $user->id];
-        $params += $contextparams;
+        self::delete_assignments($sql, $params);
 
-        $allclasses = \tool_mucertify\local\assignment::get_source_classes();
-        $rs = $DB->get_recordset_sql($sql, $params);
-        foreach ($rs as $assignment) {
-            $certification = $DB->get_record('tool_mucertify_certification', ['id' => $assignment->certificationid]);
-            $source = $DB->get_record('tool_mucertify_source', ['id' => $assignment->sourceid]);
-            if (!isset($allclasses[$source->type])) {
-                continue;
-            }
-            /** @var \tool_mucertify\local\source\base $sourceclass */
-            $sourceclass = $allclasses[$source->type];
-            $sourceclass::assignment_delete($certification, $source, $assignment);
-        }
-        $rs->close();
+        $sql = "SELECT cr.id
+                  FROM {tool_mucertify_request} cr
+                  JOIN {tool_mucertify_source} s ON s.id = cr.sourceid
+                  JOIN {tool_mucertify_certification} c ON c.id = s.certificationid
+                 WHERE cr.userid = :userid AND c.contextid {$contextsql}";
+        self::delete_requests($sql, $params);
     }
 
     /**
@@ -277,31 +332,66 @@ class provider implements
 
         $context = $userlist->get_context();
         $userids = $userlist->get_userids();
+        if (!$userids) {
+            return;
+        }
         [$usersql, $userparams] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED);
+        $params = ['contextid' => $context->id];
+        $params += $userparams;
 
         $sql = "SELECT ca.*
                   FROM {tool_mucertify_certification} c
                   JOIN {tool_mucertify_assignment} ca ON ca.certificationid = c.id
                   JOIN {tool_mucertify_source} s ON s.id = ca.sourceid AND s.certificationid = c.id
-                  JOIN {context} ctx ON c.contextid = ctx.id
-                  JOIN {user} u ON u.id = ca.userid AND u.deleted = 0
-                 WHERE ctx.id = :contextid AND u.id {$usersql}
-              ORDER BY ca.id ASC, u.id ASC";
-        $params = ['contextid' => $context->id];
-        $params += $userparams;
+                 WHERE c.contextid = :contextid AND ca.userid {$usersql}
+              ORDER BY ca.id ASC";
+        self::delete_assignments($sql, $params);
+
+        $sql = "SELECT cr.id
+                  FROM {tool_mucertify_request} cr
+                  JOIN {tool_mucertify_source} s ON s.id = cr.sourceid
+                  JOIN {tool_mucertify_certification} c ON c.id = s.certificationid
+                 WHERE c.contextid = :contextid AND cr.userid {$usersql}";
+        self::delete_requests($sql, $params);
+    }
+
+    /**
+     * Delete assignments without sending notifications.
+     *
+     * @param string $sql query returning assignment records
+     * @param array $params
+     * @return void
+     */
+    private static function delete_assignments(string $sql, array $params): void {
+        global $DB;
 
         $allclasses = \tool_mucertify\local\assignment::get_source_classes();
-        $rs = $DB->get_recordset_sql($sql, $params);
-        foreach ($rs as $assignment) {
+        $assignments = $DB->get_records_sql($sql, $params);
+        foreach ($assignments as $assignment) {
             $certification = $DB->get_record('tool_mucertify_certification', ['id' => $assignment->certificationid]);
             $source = $DB->get_record('tool_mucertify_source', ['id' => $assignment->sourceid]);
-            if (!isset($allclasses[$source->type])) {
+            if (!$certification || !$source || !isset($allclasses[$source->type])) {
                 continue;
             }
             /** @var \tool_mucertify\local\source\base $sourceclass */
             $sourceclass = $allclasses[$source->type];
-            $sourceclass::assignment_delete($certification, $source, $assignment);
+            $sourceclass::assignment_delete($certification, $source, $assignment, true);
         }
-        $rs->close();
+    }
+
+    /**
+     * Delete requests.
+     *
+     * @param string $sql query returning request ids
+     * @param array $params
+     * @return void
+     */
+    private static function delete_requests(string $sql, array $params): void {
+        global $DB;
+
+        $ids = $DB->get_fieldset_sql($sql, $params);
+        foreach (array_chunk($ids, 1000) as $chunk) {
+            $DB->delete_records_list('tool_mucertify_request', 'id', $chunk);
+        }
     }
 }
