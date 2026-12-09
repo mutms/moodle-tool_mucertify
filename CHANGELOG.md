@@ -33,6 +33,7 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 ### Security
 
 - medium severity XSS in certification approval notifications
+- low severity tenant isolation issue in certification cohort assignment
 
 ### Fixed
 
