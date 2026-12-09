@@ -1000,6 +1000,9 @@ final class certification_test extends \advanced_testcase {
 
         /** @var \tool_mucertify_generator $generator */
         $generator = $this->getDataGenerator()->get_plugin_generator('tool_mucertify');
+        /** @var \tool_muprog_generator $programgenerator */
+        $programgenerator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+        $program = $programgenerator->create_program();
         /** @var \tool_mucatalog_generator $cataloggenerator */
         $cataloggenerator = $this->getDataGenerator()->get_plugin_generator('tool_mucatalog');
 
@@ -1011,12 +1014,12 @@ final class certification_test extends \advanced_testcase {
 
         $certification1 = $generator->create_certification();
         $certification2 = $generator->create_certification(['sources' => ['manual' => []]]);
-        $certification3 = $generator->create_certification(['sources' => ['manual' => [], 'selfassignment' => []]]);
+        $certification3 = $generator->create_certification(['programid1' => $program->id, 'sources' => ['manual' => [], 'selfassignment' => []]]);
         $source3s = $DB->get_record('tool_mucertify_source', ['certificationid' => $certification3->id, 'type' => 'selfassignment'], '*', MUST_EXIST);
-        $certification4 = $generator->create_certification(['sources' => ['selfassignment' => [], 'approval' => []]]);
+        $certification4 = $generator->create_certification(['programid1' => $program->id, 'sources' => ['selfassignment' => [], 'approval' => []]]);
         $source4s = $DB->get_record('tool_mucertify_source', ['certificationid' => $certification4->id, 'type' => 'selfassignment'], '*', MUST_EXIST);
         $source4a = $DB->get_record('tool_mucertify_source', ['certificationid' => $certification4->id, 'type' => 'approval'], '*', MUST_EXIST);
-        $certification5 = $generator->create_certification(['sources' => ['selfassignment' => []]]);
+        $certification5 = $generator->create_certification(['programid1' => $program->id, 'sources' => ['selfassignment' => []]]);
 
         $section1 = $cataloggenerator->create_section([
             'uservisible' => 0,

@@ -37,6 +37,8 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
 ### Fixed
 
+- self assignment, approval requests and cohort sync assigned users to certifications without a program,
+  the first certification period was never created for them
 - notifications were sent from inside database transactions when assigning users, approving requests
   and creating recertification periods
 - privacy provider did not export or delete approval requests and assignment custom fields,

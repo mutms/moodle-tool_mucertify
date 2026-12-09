@@ -699,4 +699,28 @@ final class cohort_test extends \advanced_testcase {
         $result = cohort::get_assigner($certification, $source, $assignment);
         $this->assertSame($admin->id, $result->id);
     }
+
+    public function test_fix_assignments_without_program(): void {
+        global $DB;
+
+        /** @var \tool_mucertify_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_mucertify');
+        /** @var \tool_muprog_generator $programgenerator */
+        $programgenerator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+
+        $program1 = $programgenerator->create_program();
+        $user1 = $this->getDataGenerator()->create_user();
+        $cohort1 = $this->getDataGenerator()->create_cohort();
+        cohort_add_member($cohort1->id, $user1->id);
+
+        $certification1 = $generator->create_certification([
+            'sources' => ['cohort' => ['cohortids' => [$cohort1->id]]],
+        ]);
+        cohort::fix_assignments(null, null);
+        $this->assertFalse($DB->record_exists('tool_mucertify_assignment', ['certificationid' => $certification1->id]));
+
+        \tool_mucertify\local\certification::update_settings((object)['id' => $certification1->id, 'programid1' => $program1->id]);
+        $this->assertTrue($DB->record_exists('tool_mucertify_assignment', ['certificationid' => $certification1->id, 'userid' => $user1->id]));
+        $this->assertTrue($DB->record_exists('tool_mucertify_period', ['certificationid' => $certification1->id, 'userid' => $user1->id]));
+    }
 }

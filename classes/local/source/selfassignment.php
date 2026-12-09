@@ -62,6 +62,11 @@ final class selfassignment extends base {
             return false;
         }
 
+        if (!$certification->programid1 || !$DB->record_exists('tool_muprog_program', ['id' => $certification->programid1])) {
+            // The first period cannot be created without a program.
+            return false;
+        }
+
         if ($userid <= 0 || isguestuser($userid)) {
             return false;
         }

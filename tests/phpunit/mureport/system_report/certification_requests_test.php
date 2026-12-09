@@ -75,11 +75,14 @@ final class certification_requests_test extends \advanced_testcase {
 
         /** @var \tool_mucertify_generator $generator */
         $generator = $this->getDataGenerator()->get_plugin_generator('tool_mucertify');
+        /** @var \tool_muprog_generator $programgenerator */
+        $programgenerator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+        $program = $programgenerator->create_program();
         $user1 = $this->getDataGenerator()->create_user(['firstname' => 'Anna', 'lastname' => 'Alpha']);
         $user2 = $this->getDataGenerator()->create_user(['firstname' => 'Bob', 'lastname' => 'Beta']);
         $user3 = $this->getDataGenerator()->create_user(['firstname' => 'Cyril', 'lastname' => 'Gamma']);
-        $certification1 = $generator->create_certification(['idnumber' => 'C1', 'sources' => ['approval' => [], 'manual' => []]]);
-        $certification2 = $generator->create_certification(['idnumber' => 'C2', 'sources' => ['approval' => []]]);
+        $certification1 = $generator->create_certification(['programid1' => $program->id, 'idnumber' => 'C1', 'sources' => ['approval' => [], 'manual' => []]]);
+        $certification2 = $generator->create_certification(['programid1' => $program->id, 'idnumber' => 'C2', 'sources' => ['approval' => []]]);
         $source1 = $DB->get_record('tool_mucertify_source', ['certificationid' => $certification1->id, 'type' => 'approval'], '*', MUST_EXIST);
         $source2 = $DB->get_record('tool_mucertify_source', ['certificationid' => $certification2->id, 'type' => 'approval'], '*', MUST_EXIST);
         $now = time();

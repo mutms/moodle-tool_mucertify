@@ -173,8 +173,9 @@ final class cohort extends base {
                   JOIN {tool_mucertify_source} s ON s.id = psc.sourceid
                   JOIN {tool_mucertify_certification} c ON c.id = s.certificationid
                   $tenantjoin
+             LEFT JOIN {tool_muprog_program} p ON p.id = c.programid1
              LEFT JOIN {tool_mucertify_assignment} ca ON ca.certificationid = c.id AND ca.userid = cm.userid
-                 WHERE (ca.id IS NULL OR (ca.archived = 1 AND ca.sourceid = s.id))
+                 WHERE ((ca.id IS NULL AND p.id IS NOT NULL) OR (ca.archived = 1 AND ca.sourceid = s.id))
                        AND c.archived = 0
                        $certificationselect $userselect $tenantselect
               ORDER BY c.id ASC, s.id ASC";

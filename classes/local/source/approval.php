@@ -63,6 +63,11 @@ final class approval extends base {
             return false;
         }
 
+        if (!$certification->programid1 || !$DB->record_exists('tool_muprog_program', ['id' => $certification->programid1])) {
+            // The first period cannot be created without a program.
+            return false;
+        }
+
         if ($userid <= 0 || isguestuser($userid)) {
             return false;
         }
@@ -265,6 +270,10 @@ final class approval extends base {
         $certification = $DB->get_record('tool_mucertify_certification', ['id' => $source->certificationid], '*', MUST_EXIST);
 
         if ($DB->record_exists('tool_mucertify_assignment', ['certificationid' => $certification->id, 'userid' => $user->id])) {
+            return null;
+        }
+        if (!$certification->programid1 || !$DB->record_exists('tool_muprog_program', ['id' => $certification->programid1])) {
+            // The first period cannot be created without a program, keep the request.
             return null;
         }
 

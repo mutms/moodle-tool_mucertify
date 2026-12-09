@@ -99,7 +99,8 @@ class request extends entity {
     #[\Override]
     public function get_helper_join(string $helperalias): sql {
         if ($helperalias === "{$this->alias}_certification") {
-            return new sql("JOIN (SELECT {$helperalias}s.id AS sourceid, {$helperalias}c.id, {$helperalias}c.archived
+            return new sql("JOIN (SELECT {$helperalias}s.id AS sourceid, {$helperalias}c.id, {$helperalias}c.archived,
+                                         {$helperalias}c.programid1
                                     FROM {tool_mucertify_source} {$helperalias}s
                                     JOIN {tool_mucertify_certification} {$helperalias}c
                                          ON {$helperalias}c.id = {$helperalias}s.certificationid
@@ -142,6 +143,7 @@ class request extends entity {
             ->add_field('id', "$alias.id")
             ->add_field('timerejected', "$alias.timerejected")
             ->add_field('certificationarchived', "{$alias}_certification.archived")
+            ->add_field('programid1', "{$alias}_certification.programid1")
             ->add_field('assigned', "CASE
                                           WHEN EXISTS (SELECT 'x'
                                                          FROM {tool_mucertify_assignment} {$alias}_a
@@ -159,7 +161,7 @@ class request extends entity {
 
         $column->add_action(new action('approve', new lang_string('source_approval_requestapprove', 'tool_mucertify'), 't/approve'))
             ->set_available(fn(stdClass $fields, row $row): bool => !$fields->timerejected && !$fields->certificationarchived
-                && !$fields->assigned && $allowed($row))
+                && $fields->programid1 && !$fields->assigned && $allowed($row))
             ->set_url($url('source_approval_approve'))
             ->set_dialog('sm');
         $column->add_action(new action('reject', new lang_string('source_approval_requestreject', 'tool_mucertify'), 't/block'))
