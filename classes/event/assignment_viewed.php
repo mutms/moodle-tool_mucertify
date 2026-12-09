@@ -56,7 +56,8 @@ final class assignment_viewed extends \core\event\base {
      * @return string
      */
     public function get_description() {
-        return "The user with id '$this->relateduserid' assignment in certification with id '$this->objectid' was viewed";
+        $certificationid = $this->other['certificationid'];
+        return "The user with id '$this->relateduserid' assignment in certification with id '$certificationid' was viewed";
     }
 
     /**

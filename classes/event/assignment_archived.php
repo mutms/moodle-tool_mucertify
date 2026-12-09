@@ -55,7 +55,8 @@ final class assignment_archived extends \core\event\base {
      * @return string
      */
     public function get_description() {
-        return "The user with id '$this->relateduserid' assignment in certification with id '$this->objectid' was archived";
+        $certificationid = $this->other['certificationid'];
+        return "The user with id '$this->relateduserid' assignment in certification with id '$certificationid' was archived";
     }
 
     /**

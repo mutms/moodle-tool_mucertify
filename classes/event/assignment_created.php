@@ -57,7 +57,7 @@ final class assignment_created extends \core\event\base {
      * @return string
      */
     public function get_description() {
-        return "The user with id '$this->relateduserid' was assigned to certification with id '$this->objectid'";
+        return "The user with id '$this->relateduserid' was assigned to certification with id '{$this->other['certificationid']}'";
     }
 
     /**

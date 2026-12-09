@@ -138,7 +138,7 @@ final class get_certifications extends external_api {
     }
 
     /**
-     * Describes the external function parameters.
+     * Describes the external function result.
      *
      * @return external_multiple_structure
      */

@@ -57,7 +57,8 @@ final class assignment_deleted extends \core\event\base {
      * @return string
      */
     public function get_description() {
-        return "The user with id '$this->relateduserid' was unassigned from certification with id '$this->objectid'";
+        $certificationid = $this->other['certificationid'];
+        return "The user with id '$this->relateduserid' was unassigned from certification with id '$certificationid'";
     }
 
     /**

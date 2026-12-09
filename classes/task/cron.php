@@ -38,7 +38,7 @@ class cron extends \core\task\scheduled_task {
     }
 
     /**
-     * Run task for all program cron stuff.
+     * Run task for all certification cron stuff.
      */
     public function execute() {
         global $DB;
