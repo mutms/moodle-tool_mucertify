@@ -335,7 +335,7 @@ Feature: Manual certification assignment tests
 
   @javascript @_file_upload
   Scenario: Manager may assign users with temporary certification in bulk using csv to certification
-    Given I log in as "manager1"
+    Given I log in as "manager"
     And I am on the "tool_mucertify > All certifications management" page
     And I follow "Certification 003"
     And I click on "Users" "link" in the ".secondary-navigation" "css_element"
