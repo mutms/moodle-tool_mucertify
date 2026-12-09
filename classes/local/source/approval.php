@@ -268,10 +268,9 @@ final class approval extends base {
             return null;
         }
 
-        $trans = $DB->start_delegated_transaction();
+        // No transaction here, notifications cannot be sent in transaction due to MDL-86370.
         $assignment = self::assignment_create($certification, $source, $user->id, []);
         $DB->delete_records('tool_mucertify_request', ['id' => $request->id]);
-        $trans->allow_commit();
 
         \tool_muprog\local\source\mucertify::sync_certifications($certification->id, $user->id);
         \tool_mucertify\local\notification_manager::trigger_notifications($certification->id, $user->id);

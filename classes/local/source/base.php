@@ -356,12 +356,16 @@ abstract class base {
         \tool_mucertify\event\assignment_created::create_from_assignment($certification, $assignment)->trigger();
 
         if (empty($dateoverrides['noperiod'])) {
-            \tool_mucertify\local\period::add_first($assignment, $dateoverrides);
+            \tool_mucertify\local\period::add_first($assignment, $dateoverrides, false);
         }
         $assignment = $DB->get_record('tool_mucertify_assignment', ['id' => $assignment->id], '*', MUST_EXIST);
 
         $trans->allow_commit();
 
+        // Notifications cannot be sent in transaction due to MDL-86370.
+        if (empty($dateoverrides['noperiod'])) {
+            \tool_muprog\local\source\mucertify::sync_certifications($certification->id, $userid);
+        }
         \tool_mucertify\local\notification\assignment::notify_now($user, $certification, $source, $assignment);
 
         return $DB->get_record('tool_mucertify_assignment', ['id' => $assignment->id], '*', MUST_EXIST);

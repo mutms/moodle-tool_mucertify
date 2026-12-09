@@ -37,6 +37,8 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
 ### Fixed
 
+- notifications were sent from inside database transactions when assigning users, approving requests
+  and creating recertification periods
 - privacy provider did not export or delete approval requests and assignment custom fields,
   some assignment and period fields were not exported and data deletion sent unassignment notifications
 - manual assignment upload allowed temporary certification dates without the _tool/mucertify:admin_ capability
