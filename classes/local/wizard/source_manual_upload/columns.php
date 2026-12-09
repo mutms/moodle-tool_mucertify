@@ -50,8 +50,9 @@ final class columns extends form {
             ->set_default((int)manual_upload::guess_headers($first));
         $this->add($headers);
 
-        $menu = manual_upload::get_column_menu();
-        $guesses = manual_upload::guess_columns($rows, (bool)$this->get_element('headers')->get_value());
+        $temporary = $this->get_extra_data()['temporary'];
+        $menu = manual_upload::get_column_menu($temporary);
+        $guesses = manual_upload::guess_columns($rows, (bool)$this->get_element('headers')->get_value(), $temporary);
         foreach (array_keys($first) as $index) {
             $label = get_string('source_manual_upload_column_number', 'tool_mucertify', $index + 1);
             $column = (new select('column_' . $index, $label, $menu))
@@ -100,7 +101,8 @@ final class columns extends form {
             $map[$index] = $data['column_' . $index] ?? manual_upload::COLUMN_IGNORE;
         }
         $columns = ['headers' => !empty($data['headers']), 'map' => $map];
-        foreach (manual_upload::check_columns($rows, $columns) as $name => $errorcode) {
+        $temporary = $this->get_extra_data()['temporary'];
+        foreach (manual_upload::check_columns($rows, $columns, $temporary) as $name => $errorcode) {
             $allerrors[$name][] = get_string($errorcode, 'tool_mucertify');
         }
     }

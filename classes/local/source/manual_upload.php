@@ -57,12 +57,26 @@ final class manual_upload {
     private const DATE_COLUMNS = ['timewindowstart', 'timewindowdue', 'timewindowend', 'timeuntil', 'timecertifiedtemp'];
 
     /**
+     * Can the current user upload temporary certification dates?
+     *
+     * Temporary certification can be set only by users who can update it manually.
+     *
+     * @param stdClass $certification
+     * @return bool
+     */
+    public static function can_set_temporary(stdClass $certification): bool {
+        $context = \context::instance_by_id($certification->contextid);
+        return has_capability('tool/mucertify:admin', $context);
+    }
+
+    /**
      * Column meanings.
      *
+     * @param bool $temporary true if the temporary certification column is allowed
      * @return array column value => label
      */
-    public static function get_column_menu(): array {
-        return [
+    public static function get_column_menu(bool $temporary = true): array {
+        $menu = [
             self::COLUMN_IGNORE => get_string('source_manual_upload_column_ignore', 'tool_mucertify'),
             'username' => get_string('username'),
             'email' => get_string('email'),
@@ -73,6 +87,10 @@ final class manual_upload {
             'timeuntil' => get_string('untildate', 'tool_mucertify'),
             'timecertifiedtemp' => get_string('certifieduntiltemporary', 'tool_mucertify'),
         ];
+        if (!$temporary) {
+            unset($menu['timecertifiedtemp']);
+        }
+        return $menu;
     }
 
     /**
@@ -172,9 +190,10 @@ final class manual_upload {
      *
      * @param array $rows all rows of the data
      * @param array $columns section holding the headers flag and the column map
+     * @param bool $temporary true if the temporary certification column is allowed
      * @return array string identifier of the problem, keyed by the name of the form element
      */
-    public static function check_columns(array $rows, array $columns): array {
+    public static function check_columns(array $rows, array $columns, bool $temporary = true): array {
         $errors = [];
 
         $headers = $columns['headers'] ?? null;
@@ -190,7 +209,7 @@ final class manual_upload {
             return $errors;
         }
 
-        $menu = self::get_column_menu();
+        $menu = self::get_column_menu($temporary);
         $used = [];
         foreach (array_keys($rows[0] ?? []) as $index) {
             $value = $map[$index] ?? self::COLUMN_IGNORE;
@@ -436,8 +455,12 @@ final class manual_upload {
     public static function check(stdClass $certification, stdClass $csvdata, stdClass $options): array {
         $outcomes = [];
         $seen = [];
+        $map = $csvdata->columns['map'];
+        if (!self::can_set_temporary($certification)) {
+            $map = array_map(fn($column) => $column === 'timecertifiedtemp' ? self::COLUMN_IGNORE : $column, $map);
+        }
         foreach (self::get_data_rows($csvdata) as $row) {
-            $outcomes[] = self::check_row($certification, $row, $csvdata->columns['map'], $options, $seen);
+            $outcomes[] = self::check_row($certification, $row, $map, $options, $seen);
         }
         return $outcomes;
     }
@@ -510,9 +533,10 @@ final class manual_upload {
      *
      * @param array $rows all rows of the data
      * @param bool $headers true if the first row holds column names
+     * @param bool $temporary true if the temporary certification column is allowed
      * @return array column index => column value
      */
-    public static function guess_columns(array $rows, bool $headers): array {
+    public static function guess_columns(array $rows, bool $headers, bool $temporary = true): array {
         $first = $rows[0];
         $guesses = array_fill_keys(array_keys($first), self::COLUMN_IGNORE);
 
@@ -521,6 +545,9 @@ final class manual_upload {
             $useridentified = false;
             foreach ($first as $index => $header) {
                 $guess = self::guess_column((string)$header);
+                if ($guess === 'timecertifiedtemp' && !$temporary) {
+                    continue;
+                }
                 if ($guess === self::COLUMN_IGNORE || isset($used[$guess])) {
                     continue;
                 }

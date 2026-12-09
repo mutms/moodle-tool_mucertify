@@ -37,6 +37,7 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
 ### Fixed
 
+- manual assignment upload allowed temporary certification dates without the _tool/mucertify:admin_ capability
 - cohort assignment sync failed when cohorts contained unconfirmed or deleted users
 - self assignment status counted only self-assigned users, the user limit applies to all certification assignments
 - custom field names were not formatted in certification and assignment details

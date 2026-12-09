@@ -101,6 +101,51 @@ final class manual_upload_test extends \advanced_testcase {
         );
     }
 
+    public function test_temporary_column_permission(): void {
+        global $DB;
+
+        /** @var \tool_mucertify_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_mucertify');
+        /** @var \tool_muprog_generator $programgenerator */
+        $programgenerator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+        $program = $programgenerator->create_program(['sources' => ['mucertify' => []]]);
+        $certification = $generator->create_certification([
+            'sources' => ['manual' => []],
+            'programid1' => $program->id,
+        ]);
+        $source = $DB->get_record('tool_mucertify_source', ['type' => 'manual', 'certificationid' => $certification->id], '*', MUST_EXIST);
+        $user1 = $this->getDataGenerator()->create_user(['username' => 'user1']);
+
+        $this->assertArrayHasKey('timecertifiedtemp', manual_upload::get_column_menu());
+        $this->assertArrayNotHasKey('timecertifiedtemp', manual_upload::get_column_menu(false));
+        $this->assertSame(['username', ''], manual_upload::guess_columns([['username', 'timetemp']], true, false));
+        $this->assertSame(
+            ['column_1' => 'source_manual_upload_error_columnunknown'],
+            manual_upload::check_columns([['user1', 'x']], ['headers' => false, 'map' => ['username', 'timecertifiedtemp']], false)
+        );
+
+        $syscontext = \context_system::instance();
+        $manager = $this->getDataGenerator()->create_user();
+        $roleid = $this->getDataGenerator()->create_role();
+        assign_capability('tool/mucertify:view', CAP_ALLOW, $roleid, $syscontext);
+        assign_capability('tool/mucertify:assign', CAP_ALLOW, $roleid, $syscontext);
+        role_assign($roleid, $manager->id, $syscontext->id);
+
+        $this->setAdminUser();
+        $this->assertTrue(manual_upload::can_set_temporary($certification));
+
+        $this->setUser($manager);
+        $this->assertFalse(manual_upload::can_set_temporary($certification));
+        $timetemp = time() + DAYSECS;
+        $csvdata = $this->csvdata([['user1', (string)$timetemp]], ['username', 'timecertifiedtemp']);
+        $outcomes = manual_upload::check($certification, $csvdata, $this->get_options(false));
+        $this->assertSame(manual_upload::RESULT_ASSIGNED, $outcomes[0]->result);
+        $this->assertSame([], $outcomes[0]->dateoverrides);
+        manual_upload::import($certification, $source, $csvdata, $this->get_options(false));
+        $assignment = $DB->get_record('tool_mucertify_assignment', ['certificationid' => $certification->id, 'userid' => $user1->id], '*', MUST_EXIST);
+        $this->assertNull($assignment->timecertifiedtemp);
+    }
+
     public function test_check_ignores_users_of_other_tenants(): void {
         global $DB;
         if (!\tool_mulib\local\mulib::is_mutenancy_available()) {

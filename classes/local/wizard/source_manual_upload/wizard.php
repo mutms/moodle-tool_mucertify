@@ -149,7 +149,8 @@ final class wizard extends \tool_mulib\muform\wizard_page {
                     $current['column_' . $index] = $value;
                 }
             }
-            return new columns($formurl, $current, ['rows' => $this->csvdata->rows]);
+            $extra = ['rows' => $this->csvdata->rows, 'temporary' => manual_upload::can_set_temporary($this->certification)];
+            return new columns($formurl, $current, $extra);
         }
         // Options of an earlier confirmation are only defaults of the form.
         $extra = ['certification' => $this->certification, 'csvdata' => $this->csvdata];
