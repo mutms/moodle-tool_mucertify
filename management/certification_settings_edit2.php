@@ -18,7 +18,7 @@
 // phpcs:disable moodle.Files.LineLength.TooLong
 
 /**
- * Re-certification management interface.
+ * Edit recertification settings.
  *
  * @package    tool_mucertify
  * @copyright  2023 Open LMS (https://www.openlms.net/)

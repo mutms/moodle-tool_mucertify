@@ -71,7 +71,7 @@ abstract class base {
     }
 
     /**
-     * Can a new source of this type be added to programs when creating program?
+     * Can a new source of this type be added to certifications when creating certification?
      *
      * @return bool
      */
@@ -80,7 +80,7 @@ abstract class base {
     }
 
     /**
-     * Can existing source of this type be updated or deleted to certifications?
+     * Can existing source of this type be updated or deleted in certifications?
      *
      * NOTE: Existing enabled sources in certifications cannot be deleted/hidden
      * if there are any assigned users to certification.
@@ -107,7 +107,7 @@ abstract class base {
     }
 
     /**
-     * Return extra tab for managing the source data in program.
+     * Return extra tab for managing the source data in certification.
      *
      * @param certification_secondary $secondary
      * @param stdClass $certification

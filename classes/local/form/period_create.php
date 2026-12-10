@@ -29,7 +29,7 @@ use tool_mulib\muform\form;
 use tool_mucertify\muform\autocomplete\certification_periods_programid;
 
 /**
- * Edit user period.
+ * Add user period.
  *
  * @package    tool_mucertify
  * @copyright  2023 Open LMS (https://www.openlms.net/)

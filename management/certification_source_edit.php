@@ -18,7 +18,7 @@
 // phpcs:disable moodle.Files.LineLength.TooLong
 
 /**
- * certification management interface.
+ * Edit certification assignment source.
  *
  * @package    tool_mucertify
  * @copyright  2022 Open LMS (https://www.openlms.net/)

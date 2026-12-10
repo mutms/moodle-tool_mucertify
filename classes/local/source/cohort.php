@@ -22,7 +22,7 @@ namespace tool_mucertify\local\source;
 use stdClass;
 
 /**
- * certification assignment for all visible cohort members.
+ * Certification assignment for all visible cohort members.
  *
  * @package    tool_mucertify
  * @copyright  2023 Open LMS (https://www.openlms.net/)

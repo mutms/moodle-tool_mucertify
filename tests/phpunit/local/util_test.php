@@ -166,76 +166,6 @@ final class util_test extends \advanced_testcase {
         $this->assertSame($expected, util::convert_to_count_sql($sql));
     }
 
-    public function test_store_uploaded_data(): void {
-        global $CFG;
-        require_once("$CFG->libdir/filelib.php");
-
-        $admin = get_admin();
-        $this->setUser($admin);
-        $draftid = \file_get_unused_draft_itemid();
-        $fs = get_file_storage();
-        $context = \context_user::instance($admin->id);
-        $record = [
-            'contextid' => $context->id,
-            'component' => 'user',
-            'filearea' => 'draft',
-            'itemid' => $draftid,
-            'filepath' => '/',
-            'filename' => 'somefile.csv',
-        ];
-        $fs->create_file_from_string($record, 'content is irrelevant');
-
-        $csvdata = [
-            ['username', 'firstname', 'lastname'],
-            ['user1', 'First', 'User'],
-            ['user2', 'Second', 'User'],
-        ];
-        util::store_uploaded_data($draftid, $csvdata);
-
-        $files = $fs->get_area_files($context->id, 'tool_mucertify', 'upload', $draftid, 'id ASC', false);
-        $this->assertCount(1, $files);
-        $file = reset($files);
-        $this->assertSame('/', $file->get_filepath());
-        $this->assertSame('data.json', $file->get_filename());
-        $this->assertEquals($csvdata, json_decode($file->get_content()));
-    }
-
-    public function test_get_uploaded_data(): void {
-        global $CFG;
-        require_once("$CFG->libdir/filelib.php");
-
-        $admin = get_admin();
-        $this->setUser($admin);
-        $draftid = \file_get_unused_draft_itemid();
-
-        $this->assertNull(util::get_uploaded_data($draftid));
-        $this->assertNull(util::get_uploaded_data(-1));
-        $this->assertNull(util::get_uploaded_data(0));
-
-        $fs = get_file_storage();
-        $context = \context_user::instance($admin->id);
-        $record = [
-            'contextid' => $context->id,
-            'component' => 'user',
-            'filearea' => 'draft',
-            'itemid' => $draftid,
-            'filepath' => '/',
-            'filename' => 'somefile.csv',
-        ];
-        $fs->create_file_from_string($record, 'content is irrelevant');
-
-        $this->assertNull(util::get_uploaded_data($draftid));
-
-        $csvdata = [
-            ['username', 'firstname', 'lastname'],
-            ['user1', 'First', 'User'],
-            ['user2', 'Second', 'User'],
-        ];
-        util::store_uploaded_data($draftid, $csvdata);
-
-        $this->assertEquals($csvdata, util::get_uploaded_data($draftid));
-    }
-
     public function test_cleanup_uploaded_data(): void {
         global $CFG, $DB;
         require_once("$CFG->libdir/filelib.php");
@@ -245,12 +175,14 @@ final class util_test extends \advanced_testcase {
         $draftid = \file_get_unused_draft_itemid();
         $fs = get_file_storage();
         $context = \context_user::instance($admin->id);
-        $csvdata = [
-            ['username', 'firstname', 'lastname'],
-            ['user1', 'First', 'User'],
-            ['user2', 'Second', 'User'],
-        ];
-        util::store_uploaded_data($draftid, $csvdata);
+        $fs->create_file_from_string([
+            'contextid' => $context->id,
+            'component' => 'tool_mucertify',
+            'filearea' => 'upload',
+            'itemid' => $draftid,
+            'filepath' => '/',
+            'filename' => 'data.json',
+        ], '[]');
         $files = $fs->get_area_files($context->id, 'tool_mucertify', 'upload', $draftid, 'id ASC', false);
         $this->assertCount(1, $files);
 

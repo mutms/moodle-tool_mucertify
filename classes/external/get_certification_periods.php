@@ -89,7 +89,7 @@ final class get_certification_periods extends external_api {
     public static function execute_returns(): external_multiple_structure {
         return new external_multiple_structure(
             new external_single_structure([
-                'id' => new external_value(PARAM_INT, 'Certification assignment id'),
+                'id' => new external_value(PARAM_INT, 'Certification period id'),
                 'certificationid' => new external_value(PARAM_INT, 'Certification id'),
                 'userid' => new external_value(PARAM_INT, 'User id'),
                 'programid' => new external_value(PARAM_INT, 'Program id'),
@@ -97,7 +97,7 @@ final class get_certification_periods extends external_api {
                 'timewindowdue' => new external_value(PARAM_INT, 'Specifies program allocation due date'),
                 'timewindowend' => new external_value(PARAM_INT, 'Specifies program allocation end date'),
                 'allocationid' => new external_value(PARAM_INT, 'Program allocation id, NULL means not yet allocated, value is kept after de-allocation, 0 means error'),
-                'timecertified' => new external_value(PARAM_INT, 'Usually matches program completion date, cen be overridden with admin capability'),
+                'timecertified' => new external_value(PARAM_INT, 'Usually matches program completion date, can be overridden with admin capability'),
                 'timefrom' => new external_value(PARAM_INT, 'Start date of validity - required when timecertified set'),
                 'timeuntil' => new external_value(PARAM_INT, 'End date of validity - required when timecertified set'),
                 'timerevoked' => new external_value(PARAM_INT, 'Date means user is not certified even if timecertified present, required to be set before deleting period'),

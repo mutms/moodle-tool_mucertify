@@ -204,7 +204,7 @@ abstract class base extends \tool_mulib\local\notification\notificationtype {
      * @param stdClass $assignment
      * @param ?stdClass $period
      * @param stdClass $user
-     * @param bool $alowmultiple
+     * @param bool $allowmultiple
      * @return void
      */
     protected static function notify_assigned_user(
@@ -213,7 +213,7 @@ abstract class base extends \tool_mulib\local\notification\notificationtype {
         stdClass $assignment,
         ?stdClass $period,
         stdClass $user,
-        bool $alowmultiple = false
+        bool $allowmultiple = false
     ): void {
         global $DB;
 
@@ -273,7 +273,7 @@ abstract class base extends \tool_mulib\local\notification\notificationtype {
             $message->contexturlname = $a['certification_fullname'];
             $message->contexturl = $a['certification_url'] ?? null;
 
-            $success = self::message_send($message, $notification->id, $user->id, $assignment->id, $periodid, $alowmultiple);
+            $success = self::message_send($message, $notification->id, $user->id, $assignment->id, $periodid, $allowmultiple);
 
             if ($success && $supervisoruser) {
                 self::revert_language();

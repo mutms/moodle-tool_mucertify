@@ -129,7 +129,7 @@ final class selfassignment extends base {
     }
 
     /**
-     * Self-allocate current user to certification.
+     * Self-assign current user to certification.
      *
      * @param int $certificationid
      * @param int $sourceid

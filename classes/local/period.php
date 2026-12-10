@@ -995,7 +995,7 @@ final class period {
     }
 
     /**
-     * Returns period status as fancy HTML.
+     * Returns recertification date as HTML.
      *
      * @param stdClass $certification
      * @param stdClass|null $assignment

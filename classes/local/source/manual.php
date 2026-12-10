@@ -53,7 +53,7 @@ final class manual extends base {
     }
 
     /**
-     * Can a new source of this type be added to programs when creating program?
+     * Can a new source of this type be added to certifications when creating certification?
      *
      * @return bool
      */

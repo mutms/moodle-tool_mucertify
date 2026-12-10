@@ -20,7 +20,7 @@
 namespace tool_mucertify\local;
 
 /**
- * Certification helper.
+ * Certification event observers.
  *
  * @package    tool_mucertify
  * @copyright  2023 Open LMS (https://www.openlms.net/)

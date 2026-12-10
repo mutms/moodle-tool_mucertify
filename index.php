@@ -18,7 +18,7 @@
 // phpcs:disable moodle.Files.RequireLogin.Missing
 
 /**
- * Program.
+ * Certifications entry page, redirects to My certifications.
  *
  * @package    tool_mucertify
  * @copyright  2023 Open LMS (https://www.openlms.net/)

@@ -100,8 +100,8 @@ final class certification_handler extends \core_customfield\handler {
      * The current user can view custom fields on the given certification.
      *
      * @param field_controller $field
-     * @param int $instanceid id of the certification to test edit permission
-     * @return bool true if the current can view custom field, false otherwise
+     * @param int $instanceid id of the certification to test view permission
+     * @return bool true if the current user can view custom field, false otherwise
      */
     public function can_view(\core_customfield\field_controller $field, int $instanceid): bool {
         global $USER, $DB;

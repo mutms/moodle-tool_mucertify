@@ -15,6 +15,7 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
 ### Changed
 
+- removed unused language strings and upload helpers, fixed documentation and string typos
 - My programs, My programs overview and My certifications blocks are not required any more,
   the blocks depend on this plugin instead
 - users are assigned manually in a users picker panel with identity columns and paging instead of an autocomplete

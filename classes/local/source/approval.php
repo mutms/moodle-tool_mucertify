@@ -129,7 +129,7 @@ final class approval extends base {
     }
 
     /**
-     * Return extra tab for managing the source data in program.
+     * Return extra tab for managing the source data in certification.
      *
      * @param \tool_mucertify\navigation\views\certification_secondary $secondary
      * @param stdClass $certification

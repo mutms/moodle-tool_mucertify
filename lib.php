@@ -150,7 +150,7 @@ function tool_mucertify_get_fontawesome_icon_map() {
  */
 function tool_mucertify_get_tagged_certifications($tag, $exclusivemode = false, $fromctx = 0, $ctx = 0, $rec = 1, $page = 0) {
     // NOTE: When learners browse certifications we ignore the contexts, certifications have a flat structure,
-    // then only complication here may be multi-tenancy.
+    // the only complication here may be multi-tenancy.
 
     $perpage = $exclusivemode ? 20 : 5;
 
@@ -184,7 +184,7 @@ function tool_mucertify_extend_navigation_category_settings($navigation, $course
         return;
     }
 
-    // NOTE: catnav is added to unbreak breadcrums on management pages.
+    // NOTE: catnav is added to unbreak breadcrumbs on management pages.
     $settingsnode = navigation_node::create(
         get_string('certifications', 'tool_mucertify'),
         new \core\url('/admin/tool/mucertify/management/index.php', ['contextid' => $coursecategorycontext->id, 'catnav' => 1]),

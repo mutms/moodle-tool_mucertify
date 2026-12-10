@@ -32,7 +32,7 @@ use stdClass;
  */
 final class util {
     /**
-     * Cache existence of programs.
+     * Cache existence of active certifications.
      */
     public static function fix_mucertify_active(): void {
         global $DB;
@@ -46,6 +46,7 @@ final class util {
      *
      * @param string $name
      * @param stdClass $data
+     * @return string ISO 8601 duration
      */
     public static function get_submitted_delay(string $name, stdClass $data): string {
         $type = $data->{$name}['timeunit'];
@@ -69,7 +70,7 @@ final class util {
     /**
      * Prepare current data for delay settings.
      *
-     * @param array $value interval string
+     * @param array $value array with 'since' and 'delay' keys
      * @param string $defaultunit
      * @return array
      */
@@ -98,7 +99,7 @@ final class util {
     }
 
     /**
-     * Normalise delays used in allocation settings.
+     * Normalise delays used in certification settings.
      *
      * NOTE: for now only simple P1Y, P22M, P22D and PT22H formats are supported,
      *       support for more options may be added later.
@@ -252,65 +253,8 @@ final class util {
     }
 
     /**
-     * Stores csv file contents as normalised JSON file.
-     *
-     * NOTE: uploaded file is deleted and instead a new data.json file is stored.
-     *
-     * @param int $draftid
-     * @param array $filedata
-     * @return void
-     */
-    public static function store_uploaded_data(int $draftid, array $filedata): void {
-        global $USER;
-
-        $fs = get_file_storage();
-        $context = \context_user::instance($USER->id);
-
-        $fs->delete_area_files($context->id, 'tool_mucertify', 'upload', $draftid);
-
-        $content = \tool_mulib\local\mulib::json_encode($filedata);
-        $record = [
-            'contextid' => $context->id,
-            'component' => 'tool_mucertify',
-            'filearea' => 'upload',
-            'itemid' => $draftid,
-            'filepath' => '/',
-            'filename' => 'data.json',
-        ];
-
-        $fs->create_file_from_string($record, $content);
-    }
-
-    /**
-     * Returns preprocessed data.json user assignment file contents.
-     *
-     * @param int $draftid
-     * @return array|null
-     */
-    public static function get_uploaded_data(int $draftid): ?array {
-        global $USER;
-
-        if (!$draftid) {
-            return null;
-        }
-
-        $fs = get_file_storage();
-        $context = \context_user::instance($USER->id);
-
-        $file = $fs->get_file($context->id, 'tool_mucertify', 'upload', $draftid, '/', 'data.json');
-        if (!$file) {
-            return null;
-        }
-        $data = json_decode($file->get_content(), true);
-        if (!is_array($data)) {
-            return null;
-        }
-        $data = fix_utf8($data);
-        return $data;
-    }
-
-    /**
-     * Deletes old orphaned upload related data.
+     * Deletes upload files left over from previous versions,
+     * uploads are now handled by wizards that do not store files in this area.
      *
      * @return void
      */

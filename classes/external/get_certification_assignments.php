@@ -52,7 +52,7 @@ final class get_certification_assignments extends external_api {
     }
 
     /**
-     * Returns list of certifications assignments for given certificationid and optional users.
+     * Returns list of certification assignments for given certificationid and optional users.
      *
      * @param int $certificationid Certification id
      * @param array|null $userids Users for whom this info has to be returned, NULL and empty array means all

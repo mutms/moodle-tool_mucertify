@@ -33,7 +33,7 @@ use tool_mulib\muform\element\userpickermany;
 use tool_mulib\muform\form;
 
 /**
- * assign users and cohorts manually.
+ * Assign users or cohort members manually.
  *
  * @package    tool_mucertify
  * @copyright  2023 Open LMS (https://www.openlms.net/)
