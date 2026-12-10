@@ -352,6 +352,7 @@ $string['source_manual_upload_error_assigned'] = 'Die Nutzerin/der Nutzer ist be
 $string['source_manual_upload_error_columntwice'] = 'Jede Spaltenbedeutung kann nur einmal verwendet werden.';
 $string['source_manual_upload_error_columnunknown'] = 'Diese Spaltenbedeutung ist nicht bekannt.';
 $string['source_manual_upload_error_date'] = 'Ungültiges Datum „{$a}“.';
+$string['source_manual_upload_error_dateinvalid'] = 'Das Datum „{$a}“ passt nicht zu den anderen Daten oder den Einstellungen der Zertifizierung.';
 $string['source_manual_upload_error_duplicate'] = 'Die Nutzerin/der Nutzer ist mehr als einmal aufgeführt.';
 $string['source_manual_upload_error_empty'] = 'Es wurden keine verwendbaren Zeilen gefunden.';
 $string['source_manual_upload_error_headers'] = 'Geben Sie an, ob die erste Zeile die Spaltennamen enthält.';

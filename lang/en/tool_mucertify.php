@@ -349,6 +349,7 @@ $string['source_manual_upload_error_assigned'] = 'The user is already assigned.'
 $string['source_manual_upload_error_columntwice'] = 'Each column meaning can be used only once.';
 $string['source_manual_upload_error_columnunknown'] = 'This column meaning is not known.';
 $string['source_manual_upload_error_date'] = 'Invalid date "{$a}".';
+$string['source_manual_upload_error_dateinvalid'] = 'Date "{$a}" does not match other dates or certification settings.';
 $string['source_manual_upload_error_duplicate'] = 'The user is listed more than once.';
 $string['source_manual_upload_error_empty'] = 'No usable rows were found.';
 $string['source_manual_upload_error_headers'] = 'Say whether the first line holds column names.';

@@ -352,6 +352,7 @@ $string['source_manual_upload_error_assigned'] = 'L’utilisateur est déjà ass
 $string['source_manual_upload_error_columntwice'] = 'Chaque signification de colonne ne peut être utilisée qu’une seule fois.';
 $string['source_manual_upload_error_columnunknown'] = 'Cette signification de colonne est inconnue.';
 $string['source_manual_upload_error_date'] = 'Date non valide « {$a} ».';
+$string['source_manual_upload_error_dateinvalid'] = 'La date « {$a} » ne correspond pas aux autres dates ou aux paramètres de la certification.';
 $string['source_manual_upload_error_duplicate'] = 'L’utilisateur figure plusieurs fois dans la liste.';
 $string['source_manual_upload_error_empty'] = 'Aucune ligne utilisable n’a été trouvée.';
 $string['source_manual_upload_error_headers'] = 'Indiquez si la première ligne contient les noms des colonnes.';

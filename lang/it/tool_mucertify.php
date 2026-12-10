@@ -348,6 +348,7 @@ $string['source_manual_upload_error_assigned'] = 'L\'utente è già assegnato.';
 $string['source_manual_upload_error_columntwice'] = 'Ogni significato di colonna può essere utilizzato una sola volta.';
 $string['source_manual_upload_error_columnunknown'] = 'Questo significato di colonna è sconosciuto.';
 $string['source_manual_upload_error_date'] = 'Data non valida "{$a}".';
+$string['source_manual_upload_error_dateinvalid'] = 'La data "{$a}" non è coerente con le altre date o con le impostazioni della certificazione.';
 $string['source_manual_upload_error_duplicate'] = 'L\'utente è elencato più di una volta.';
 $string['source_manual_upload_error_empty'] = 'Non sono state trovate righe utilizzabili.';
 $string['source_manual_upload_error_headers'] = 'Indicare se la prima riga contiene i nomi delle colonne.';

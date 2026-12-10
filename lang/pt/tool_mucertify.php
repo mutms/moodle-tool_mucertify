@@ -352,6 +352,7 @@ $string['source_manual_upload_error_assigned'] = 'O utilizador já está atribu�
 $string['source_manual_upload_error_columntwice'] = 'Cada significado de coluna só pode ser utilizado uma vez.';
 $string['source_manual_upload_error_columnunknown'] = 'Este significado de coluna não é conhecido.';
 $string['source_manual_upload_error_date'] = 'Data inválida "{$a}".';
+$string['source_manual_upload_error_dateinvalid'] = 'A data "{$a}" não é compatível com as outras datas ou com as configurações da certificação.';
 $string['source_manual_upload_error_duplicate'] = 'O utilizador está listado mais do que uma vez.';
 $string['source_manual_upload_error_empty'] = 'Não foram encontradas linhas utilizáveis.';
 $string['source_manual_upload_error_headers'] = 'Indique se a primeira linha contém os nomes das colunas.';

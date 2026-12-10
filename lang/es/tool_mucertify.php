@@ -352,6 +352,7 @@ $string['source_manual_upload_error_assigned'] = 'El usuario ya está asignado.'
 $string['source_manual_upload_error_columntwice'] = 'Cada significado de columna solo puede utilizarse una vez.';
 $string['source_manual_upload_error_columnunknown'] = 'Este significado de columna no se conoce.';
 $string['source_manual_upload_error_date'] = 'Fecha no válida "{$a}".';
+$string['source_manual_upload_error_dateinvalid'] = 'La fecha "{$a}" no concuerda con las demás fechas o con la configuración de la certificación.';
 $string['source_manual_upload_error_duplicate'] = 'El usuario aparece más de una vez.';
 $string['source_manual_upload_error_empty'] = 'No se han encontrado filas utilizables.';
 $string['source_manual_upload_error_headers'] = 'Indique si la primera línea contiene los nombres de las columnas.';

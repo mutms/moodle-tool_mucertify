@@ -434,14 +434,62 @@ final class manual_upload {
                 continue;
             }
             $time = strtotime($values[$column]);
-            if ($time === false) {
+            if ($time === false || $time <= 0) {
                 return self::outcome($outcome, !empty($options->skipinvalid), 'source_manual_upload_error_date', $values[$column]);
             }
             $outcome->dateoverrides[$column] = $time;
         }
 
+        // Detect nonsense dates, the same rules as in the manual assign form.
+        $invalid = self::get_invalid_date_column($certification, $outcome->dateoverrides);
+        if ($invalid !== null) {
+            $skip = !empty($options->skipinvalid);
+            return self::outcome($outcome, $skip, 'source_manual_upload_error_dateinvalid', $values[$invalid]);
+        }
+
         $outcome->result = self::RESULT_ASSIGNED;
         return $outcome;
+    }
+
+    /**
+     * Returns the first date column that does not make sense together with other dates or settings.
+     *
+     * NOTE: assignment code fixes invalid dates, this is intended to detect rubbish in uploaded files.
+     *
+     * @param stdClass $certification
+     * @param array $dates column => timestamp
+     * @return string|null column name, null if dates are fine
+     */
+    public static function get_invalid_date_column(stdClass $certification, array $dates): ?string {
+        $now = time();
+        $start = $dates['timewindowstart'] ?? $now;
+
+        if (isset($dates['timewindowdue']) && $dates['timewindowdue'] <= $start) {
+            return 'timewindowdue';
+        }
+        if (isset($dates['timewindowend'])) {
+            if ($dates['timewindowend'] <= $start) {
+                return 'timewindowend';
+            }
+            if (isset($dates['timewindowdue']) && $dates['timewindowend'] < $dates['timewindowdue']) {
+                return 'timewindowend';
+            }
+        }
+        if (isset($dates['timeuntil'])) {
+            $settings = \tool_mucertify\local\certification::get_periods_settings($certification);
+            if (!$settings->recertify) {
+                // The manual assign form does not allow the date without recertification.
+                return 'timeuntil';
+            }
+            if ($dates['timeuntil'] - $settings->recertify <= $start || $dates['timeuntil'] - $settings->recertify <= $now) {
+                return 'timeuntil';
+            }
+        }
+        if (isset($dates['timecertifiedtemp']) && $dates['timecertifiedtemp'] <= $now) {
+            return 'timecertifiedtemp';
+        }
+
+        return null;
     }
 
     /**

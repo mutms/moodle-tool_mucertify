@@ -348,6 +348,7 @@ $string['source_manual_upload_error_assigned'] = 'Uživatel už je přiřazen.';
 $string['source_manual_upload_error_columntwice'] = 'Každý význam sloupce lze použít pouze jednou.';
 $string['source_manual_upload_error_columnunknown'] = 'Tento význam sloupce není znám.';
 $string['source_manual_upload_error_date'] = 'Neplatné datum „{$a}“.';
+$string['source_manual_upload_error_dateinvalid'] = 'Datum „{$a}“ neodpovídá ostatním datům nebo nastavení certifikace.';
 $string['source_manual_upload_error_duplicate'] = 'Uživatel je uveden více než jednou.';
 $string['source_manual_upload_error_empty'] = 'Nebyly nalezeny žádné použitelné řádky.';
 $string['source_manual_upload_error_headers'] = 'Určete, zda první řádek obsahuje názvy sloupců.';

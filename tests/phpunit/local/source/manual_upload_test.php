@@ -283,4 +283,61 @@ final class manual_upload_test extends \advanced_testcase {
         $assignment6 = $DB->get_record('tool_mucertify_assignment', ['certificationid' => $certification1->id, 'userid' => $user6->id]);
         $this->assertEquals($timetemp6->getTimestamp(), $assignment6->timecertifiedtemp);
     }
+
+    public function test_get_invalid_date_column(): void {
+        global $DB;
+
+        /** @var \tool_mucertify_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_mucertify');
+        /** @var \tool_muprog_generator $programgenerator */
+        $programgenerator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+
+        $program1 = $programgenerator->create_program();
+        $certification1 = $generator->create_certification(['programid1' => $program1->id, 'sources' => ['manual' => []]]);
+        $certification2 = $generator->create_certification(['programid1' => $program1->id, 'sources' => ['manual' => []],
+            'recertify' => 30 * DAYSECS]);
+
+        $now = time();
+        $this->assertNull(manual_upload::get_invalid_date_column($certification1, []));
+        $this->assertNull(manual_upload::get_invalid_date_column($certification1, [
+            'timewindowstart' => $now - DAYSECS,
+            'timewindowdue' => $now + DAYSECS,
+            'timewindowend' => $now + DAYSECS,
+            'timecertifiedtemp' => $now + DAYSECS,
+        ]));
+
+        // Window dates.
+        $this->assertSame('timewindowdue', manual_upload::get_invalid_date_column($certification1, ['timewindowstart' => $now, 'timewindowdue' => $now]));
+        $this->assertSame('timewindowdue', manual_upload::get_invalid_date_column($certification1, ['timewindowdue' => $now - DAYSECS]));
+        $this->assertSame('timewindowend', manual_upload::get_invalid_date_column($certification1, ['timewindowstart' => $now, 'timewindowend' => $now - 10]));
+        $this->assertSame('timewindowend', manual_upload::get_invalid_date_column($certification1, ['timewindowdue' => $now + 2 * DAYSECS, 'timewindowend' => $now + DAYSECS]));
+
+        // Until date requires recertification.
+        $this->assertSame('timeuntil', manual_upload::get_invalid_date_column($certification1, ['timeuntil' => $now + 100 * DAYSECS]));
+        $this->assertNull(manual_upload::get_invalid_date_column($certification2, ['timeuntil' => $now + 100 * DAYSECS]));
+        $this->assertSame('timeuntil', manual_upload::get_invalid_date_column($certification2, ['timeuntil' => $now + 10 * DAYSECS]));
+        $this->assertSame('timeuntil', manual_upload::get_invalid_date_column($certification2, ['timewindowstart' => $now + 80 * DAYSECS, 'timeuntil' => $now + 100 * DAYSECS]));
+
+        // Temporary certification in the past.
+        $this->assertSame('timecertifiedtemp', manual_upload::get_invalid_date_column($certification1, ['timecertifiedtemp' => $now - DAYSECS]));
+
+        // Rows with nonsense dates are rejected.
+        $this->setAdminUser();
+        $this->getDataGenerator()->create_user(['idnumber' => 'u1']);
+        $this->getDataGenerator()->create_user(['idnumber' => 'u2']);
+        $this->getDataGenerator()->create_user(['idnumber' => 'u3']);
+        $source1 = $DB->get_record('tool_mucertify_source', ['type' => 'manual', 'certificationid' => $certification1->id], '*', MUST_EXIST);
+        $csvdata = $this->csvdata([
+            ['u1', date('Y-m-d', $now + 10 * DAYSECS), date('Y-m-d', $now + 5 * DAYSECS), ''],
+            ['u2', '', '', date('Y-m-d', $now + 100 * DAYSECS)],
+            ['u3', '', '1800-01-01', ''],
+        ], ['idnumber', 'timewindowstart', 'timewindowdue', 'timeuntil']);
+        $outcomes = manual_upload::check($certification1, $csvdata, $this->get_options(false));
+        $this->assertSame(manual_upload::RESULT_ERROR, $outcomes[0]->result);
+        $this->assertSame(manual_upload::RESULT_ERROR, $outcomes[1]->result);
+        $this->assertSame(manual_upload::RESULT_ERROR, $outcomes[2]->result);
+        $this->assertStringContainsString(date('Y-m-d', $now + 5 * DAYSECS), $outcomes[0]->message);
+        $result = manual_upload::import($certification1, $source1, $csvdata, $this->get_options(true));
+        $this->assertSame([manual_upload::RESULT_ASSIGNED => 0, manual_upload::RESULT_SKIPPED => 3, manual_upload::RESULT_ERROR => 0], $result);
+    }
 }
