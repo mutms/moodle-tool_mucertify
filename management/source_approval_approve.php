@@ -59,6 +59,10 @@ $returnurl = new \core\url('/admin/tool/mucertify/management/source_approval_req
 
 $handler = handler::from_request();
 
+if (!tool_mucertify\local\source\approval::is_request_approvable($request, $certification, $source, $user)) {
+    $handler->cancelled($returnurl);
+}
+
 $form = new \tool_mucertify\local\form\source_approval_approve($currenturl, ['userfullname' => fullname($user)]);
 
 if ($form->is_cancelled()) {

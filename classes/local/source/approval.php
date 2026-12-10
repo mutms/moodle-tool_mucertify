@@ -256,6 +256,49 @@ final class approval extends base {
     }
 
     /**
+     * Can the assignment request be approved?
+     *
+     * @param stdClass $request
+     * @param stdClass $certification
+     * @param stdClass $source
+     * @param stdClass $user
+     * @return bool
+     */
+    public static function is_request_approvable(stdClass $request, stdClass $certification, stdClass $source, stdClass $user): bool {
+        global $DB;
+
+        if (
+            $source->type !== static::get_type()
+            || $request->sourceid != $source->id
+            || $source->certificationid != $certification->id
+            || $request->userid != $user->id
+        ) {
+            throw new \coding_exception('invalid parameters');
+        }
+        if ($request->timerejected) {
+            return false;
+        }
+        if ($certification->archived) {
+            return false;
+        }
+        if (!$certification->programid1 || !$DB->record_exists('tool_muprog_program', ['id' => $certification->programid1])) {
+            // The first period cannot be created without a program.
+            return false;
+        }
+        if ($user->deleted || !$user->confirmed || isguestuser($user)) {
+            return false;
+        }
+        $tenantid = \tool_mucertify\local\certification::get_restricted_tenantid($certification);
+        if ($tenantid && !empty($user->tenantid) && $user->tenantid != $tenantid) {
+            return false;
+        }
+        if ($DB->record_exists('tool_mucertify_assignment', ['certificationid' => $certification->id, 'userid' => $user->id])) {
+            return false;
+        }
+        return true;
+    }
+
+    /**
      * Approve student assignment request.
      *
      * @param int $requestid
@@ -269,11 +312,7 @@ final class approval extends base {
         $source = $DB->get_record('tool_mucertify_source', ['id' => $request->sourceid], '*', MUST_EXIST);
         $certification = $DB->get_record('tool_mucertify_certification', ['id' => $source->certificationid], '*', MUST_EXIST);
 
-        if ($DB->record_exists('tool_mucertify_assignment', ['certificationid' => $certification->id, 'userid' => $user->id])) {
-            return null;
-        }
-        if (!$certification->programid1 || !$DB->record_exists('tool_muprog_program', ['id' => $certification->programid1])) {
-            // The first period cannot be created without a program, keep the request.
+        if (!self::is_request_approvable($request, $certification, $source, $user)) {
             return null;
         }
 

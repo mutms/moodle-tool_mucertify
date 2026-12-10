@@ -405,4 +405,100 @@ final class approval_test extends \advanced_testcase {
         $result = approval::get_assigner($certification, $source, $assignment);
         $this->assertSame($admin->id, $result->id);
     }
+
+    public function test_is_request_approvable(): void {
+        global $DB;
+
+        /** @var \tool_mucertify_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_mucertify');
+        /** @var \tool_muprog_generator $programgenerator */
+        $programgenerator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+
+        $program1 = $programgenerator->create_program();
+        $certification1 = $generator->create_certification(['programid1' => $program1->id, 'sources' => ['approval' => []]]);
+        $source1 = $DB->get_record('tool_mucertify_source', ['certificationid' => $certification1->id, 'type' => 'approval'], '*', MUST_EXIST);
+        $user1 = $this->getDataGenerator()->create_user();
+        $requestid = $DB->insert_record('tool_mucertify_request', ['sourceid' => $source1->id, 'userid' => $user1->id,
+            'timerequested' => time(), 'datajson' => '[]']);
+        $request = $DB->get_record('tool_mucertify_request', ['id' => $requestid], '*', MUST_EXIST);
+
+        $this->assertTrue(approval::is_request_approvable($request, $certification1, $source1, $user1));
+
+        // Rejected request.
+        $rejected = clone($request);
+        $rejected->timerejected = time();
+        $this->assertFalse(approval::is_request_approvable($rejected, $certification1, $source1, $user1));
+        $DB->set_field('tool_mucertify_request', 'timerejected', time(), ['id' => $request->id]);
+        $this->setAdminUser();
+        $this->assertNull(approval::approve_request($request->id));
+        $this->assertFalse($DB->record_exists('tool_mucertify_assignment', ['certificationid' => $certification1->id]));
+        $DB->set_field('tool_mucertify_request', 'timerejected', null, ['id' => $request->id]);
+
+        // Archived certification.
+        $certification1 = certification::archive($certification1->id);
+        $this->assertFalse(approval::is_request_approvable($request, $certification1, $source1, $user1));
+        $this->assertNull(approval::approve_request($request->id));
+        $this->assertFalse($DB->record_exists('tool_mucertify_assignment', ['certificationid' => $certification1->id]));
+        $certification1 = certification::restore($certification1->id);
+
+        // Invalid users.
+        $user = clone($user1);
+        $user->deleted = 1;
+        $this->assertFalse(approval::is_request_approvable($request, $certification1, $source1, $user));
+        $user = clone($user1);
+        $user->confirmed = 0;
+        $this->assertFalse(approval::is_request_approvable($request, $certification1, $source1, $user));
+
+        // Already assigned.
+        $this->assertNotNull(approval::approve_request($request->id));
+        $this->assertFalse(approval::is_request_approvable($request, $certification1, $source1, $user1));
+
+        // Parameter mismatch.
+        $user2 = $this->getDataGenerator()->create_user();
+        try {
+            approval::is_request_approvable($request, $certification1, $source1, $user2);
+            $this->fail('Exception expected');
+        } catch (\moodle_exception $ex) {
+            $this->assertInstanceOf(\coding_exception::class, $ex);
+        }
+    }
+
+    public function test_is_request_approvable_tenant(): void {
+        global $DB;
+        if (!\tool_mulib\local\mulib::is_mutenancy_available()) {
+            $this->markTestSkipped('tenant support not available');
+        }
+
+        /** @var \tool_mutenancy_generator $tenantgenerator */
+        $tenantgenerator = $this->getDataGenerator()->get_plugin_generator('tool_mutenancy');
+        /** @var \tool_mucertify_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_mucertify');
+        /** @var \tool_muprog_generator $programgenerator */
+        $programgenerator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+
+        \tool_mutenancy\local\tenancy::activate();
+        $tenant1 = $tenantgenerator->create_tenant();
+        $tenantcontext1 = \context_coursecat::instance($tenant1->categoryid);
+        $tenant2 = $tenantgenerator->create_tenant();
+
+        $user0 = $this->getDataGenerator()->create_user(['tenantid' => null]);
+        $user1 = $this->getDataGenerator()->create_user(['tenantid' => $tenant1->id]);
+        $user2 = $this->getDataGenerator()->create_user(['tenantid' => $tenant2->id]);
+
+        $program1 = $programgenerator->create_program();
+        $certification1 = $generator->create_certification([
+            'programid1' => $program1->id,
+            'contextid' => $tenantcontext1->id,
+            'sources' => ['approval' => []],
+        ]);
+        $source1 = $DB->get_record('tool_mucertify_source', ['certificationid' => $certification1->id, 'type' => 'approval'], '*', MUST_EXIST);
+
+        foreach ([$user0, $user1, $user2] as $user) {
+            $requestid = $DB->insert_record('tool_mucertify_request', ['sourceid' => $source1->id, 'userid' => $user->id,
+                'timerequested' => time(), 'datajson' => '[]']);
+            $request = $DB->get_record('tool_mucertify_request', ['id' => $requestid], '*', MUST_EXIST);
+            $expected = ($user->id != $user2->id);
+            $this->assertSame($expected, approval::is_request_approvable($request, $certification1, $source1, $user));
+        }
+    }
 }
