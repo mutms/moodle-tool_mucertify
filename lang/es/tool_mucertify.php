@@ -137,6 +137,7 @@ $string['history_upload_columns_info'] = 'Indique qué contiene cada columna. Fi
 $string['history_upload_counts'] = 'Listos para importar: {$a->imported}. Omitidos: {$a->skipped}. Problemas: {$a->error}.';
 $string['history_upload_done'] = 'Periodos de certificación importados: {$a->imported}. Usuarios asignados: {$a->assigned}. Omitidos: {$a->skipped}.';
 $string['history_upload_error_ambiguous'] = 'Más de un usuario coincide con "{$a}".';
+$string['history_upload_error_archived'] = 'La asignación del usuario está archivada.';
 $string['history_upload_error_assigned'] = 'El usuario ya está asignado.';
 $string['history_upload_error_columntwice'] = 'Cada significado de columna solo puede utilizarse una vez.';
 $string['history_upload_error_columnunknown'] = 'Este significado de columna no se conoce.';

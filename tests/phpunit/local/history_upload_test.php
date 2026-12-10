@@ -411,4 +411,33 @@ final class history_upload_test extends \advanced_testcase {
         $this->assertSame('1', $period4x1->first);
         $this->assertSame('0', $period4x1->recertifiable);
     }
+
+    public function test_check_archived_assignment(): void {
+        global $DB;
+        /** @var \tool_mucertify_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_mucertify');
+        /** @var \tool_muprog_generator $programgenerator */
+        $programgenerator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+
+        $user1 = $this->getDataGenerator()->create_user(['idnumber' => 'iduser1']);
+        $program1 = $programgenerator->create_program(['sources' => 'mucertify']);
+        $certification1 = $generator->create_certification(['sources' => ['manual' => []], 'programid1' => $program1->id]);
+        $source1 = $DB->get_record('tool_mucertify_source', ['type' => 'manual', 'certificationid' => $certification1->id], '*', MUST_EXIST);
+        $this->setAdminUser();
+        \tool_mucertify\local\source\manual::assign_users($certification1->id, $source1->id, [$user1->id]);
+        $DB->set_field('tool_mucertify_assignment', 'archived', 1, ['certificationid' => $certification1->id, 'userid' => $user1->id]);
+
+        $now = time();
+        $csvdata = $this->csvdata([
+            ['iduser1', date('Y-m-d', $now - 100 * DAYSECS), date('Y-m-d', $now - 10 * DAYSECS)],
+        ], ['idnumber', 'timefrom', 'timeuntil'], false);
+        $outcomes = history_upload::check($certification1, $source1, $csvdata, $this->get_options(false, ['assign' => 1]));
+        $this->assertSame(history_upload::RESULT_ERROR, $outcomes[0]->result);
+        $this->assertSame(get_string('history_upload_error_archived', 'tool_mucertify'), $outcomes[0]->message);
+
+        $periodcount = $DB->count_records('tool_mucertify_period', ['certificationid' => $certification1->id]);
+        $result = history_upload::import($certification1, $source1, $csvdata, $this->get_options(true, ['assign' => 1]));
+        $this->assertSame(1, $result[history_upload::RESULT_SKIPPED]);
+        $this->assertSame($periodcount, $DB->count_records('tool_mucertify_period', ['certificationid' => $certification1->id]));
+    }
 }

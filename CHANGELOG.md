@@ -37,6 +37,10 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
 ### Fixed
 
+- adding of certification periods failed for users with _tool/mucertify:admin_ capability only
+  and was possible in archived certifications and assignments
+- certification history upload imported periods into archived assignments
+- manual assignment of cohort members failed on unconfirmed users
 - manual assignment upload accepted dates that do not make sense together or with certification settings
 - approval of assignment requests did not check rejected requests, archived certifications,
   invalid users and tenant restrictions

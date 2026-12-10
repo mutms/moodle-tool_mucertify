@@ -77,9 +77,9 @@ if ($data = $form->get_data()) {
     if ($data->cohortid) {
         $sql = "SELECT cm.userid
                   FROM {cohort_members} cm
-                  JOIN {user} u ON u.id = cm.userid AND u.deleted = 0
-                 WHERE cm.cohortid = :cohortid";
-        $params = ['cohortid' => $data->cohortid];
+                  JOIN {user} u ON u.id = cm.userid AND u.deleted = 0 AND u.confirmed = 1
+                 WHERE cm.cohortid = :cohortid AND u.id <> :guestid";
+        $params = ['cohortid' => $data->cohortid, 'guestid' => $CFG->siteguest];
         if (\tool_mulib\local\mulib::is_mutenancy_active() && $context->tenantid) {
             // System cohorts may contain users from other tenants, ignore them.
             $sql .= " AND (u.tenantid IS NULL OR u.tenantid = :tenantid)";

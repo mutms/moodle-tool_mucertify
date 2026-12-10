@@ -839,4 +839,30 @@ final class manual_test extends \advanced_testcase {
         $result = manual::get_assigner($certification, $source, $assignment);
         $this->assertSame($admin->id, $result->id);
     }
+
+    public function test_assign_users_invalid(): void {
+        global $DB;
+
+        /** @var \tool_mucertify_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_mucertify');
+        /** @var \tool_muprog_generator $programgenerator */
+        $programgenerator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+
+        $program1 = $programgenerator->create_program();
+        $certification1 = $generator->create_certification(['sources' => ['manual' => []], 'programid1' => $program1->id]);
+        $source1 = $DB->get_record('tool_mucertify_source', ['type' => 'manual', 'certificationid' => $certification1->id], '*', MUST_EXIST);
+
+        $user1 = $this->getDataGenerator()->create_user(['confirmed' => 0]);
+        $user2 = $this->getDataGenerator()->create_user();
+        $user3 = $this->getDataGenerator()->create_user();
+        $DB->set_field('user', 'deleted', 1, ['id' => $user3->id]);
+        $user4 = $this->getDataGenerator()->create_user();
+        $guest = guest_user();
+
+        $this->setAdminUser();
+        $result = manual::assign_users($certification1->id, $source1->id, [$user1->id, $guest->id, $user3->id, -1, $user2->id, $user4->id]);
+        $this->assertCount(2, $result);
+        $userids = $DB->get_fieldset('tool_mucertify_assignment', 'userid', ['certificationid' => $certification1->id]);
+        $this->assertEqualsCanonicalizing([$user2->id, $user4->id], $userids);
+    }
 }

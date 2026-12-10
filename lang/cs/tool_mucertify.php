@@ -133,6 +133,7 @@ $string['history_upload_columns_info'] = 'Určete, co obsahuje který sloupec. P
 $string['history_upload_counts'] = 'Připraveno k importu: {$a->imported}. Přeskočeno: {$a->skipped}. Problémy: {$a->error}.';
 $string['history_upload_done'] = 'Importovaná certifikovaná období: {$a->imported}, přiřazení uživatelé: {$a->assigned}, přeskočeno: {$a->skipped}.';
 $string['history_upload_error_ambiguous'] = 'Hodnotě „{$a}“ odpovídá více než jeden uživatel.';
+$string['history_upload_error_archived'] = 'Přiřazení uživatele je archivováno.';
 $string['history_upload_error_assigned'] = 'Uživatel už je přiřazen.';
 $string['history_upload_error_columntwice'] = 'Každý význam sloupce lze použít pouze jednou.';
 $string['history_upload_error_columnunknown'] = 'Tento význam sloupce není znám.';

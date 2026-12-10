@@ -447,7 +447,10 @@ final class history_upload {
         }
 
         $params = ['certificationid' => $certification->id, 'userid' => $outcome->userid];
-        $assigned = $DB->record_exists('tool_mucertify_assignment', $params);
+        $assigned = $DB->get_record('tool_mucertify_assignment', $params);
+        if ($assigned && $assigned->archived) {
+            return self::outcome($outcome, !empty($options->skipnotassigned), 'history_upload_error_archived');
+        }
         $assign = !empty($options->assign) && $source;
         if ($assigned) {
             if ($assign && !empty($options->skipassigned)) {

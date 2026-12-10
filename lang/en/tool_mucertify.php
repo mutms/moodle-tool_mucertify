@@ -134,6 +134,7 @@ $string['history_upload_columns_info'] = 'Say what each column holds. {$a} rows 
 $string['history_upload_counts'] = 'Ready to import: {$a->imported}. Skipped: {$a->skipped}. Problems: {$a->error}.';
 $string['history_upload_done'] = 'Imported {$a->imported} certification periods, assigned {$a->assigned} users, skipped {$a->skipped}.';
 $string['history_upload_error_ambiguous'] = 'More than one user matches "{$a}".';
+$string['history_upload_error_archived'] = 'The user assignment is archived.';
 $string['history_upload_error_assigned'] = 'The user is already assigned.';
 $string['history_upload_error_columntwice'] = 'Each column meaning can be used only once.';
 $string['history_upload_error_columnunknown'] = 'This column meaning is not known.';

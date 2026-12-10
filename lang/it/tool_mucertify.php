@@ -133,6 +133,7 @@ $string['history_upload_columns_info'] = 'Indicare il contenuto di ciascuna colo
 $string['history_upload_counts'] = 'Pronte per l\'importazione: {$a->imported}. Saltate: {$a->skipped}. Problemi: {$a->error}.';
 $string['history_upload_done'] = 'Periodi di certificazione importati: {$a->imported}, utenti assegnati: {$a->assigned}, righe saltate: {$a->skipped}.';
 $string['history_upload_error_ambiguous'] = 'Più di un utente corrisponde a "{$a}".';
+$string['history_upload_error_archived'] = 'L\'assegnazione dell\'utente è archiviata.';
 $string['history_upload_error_assigned'] = 'L\'utente è già assegnato.';
 $string['history_upload_error_columntwice'] = 'Ogni significato di colonna può essere utilizzato una sola volta.';
 $string['history_upload_error_columnunknown'] = 'Questo significato di colonna è sconosciuto.';

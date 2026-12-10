@@ -162,7 +162,11 @@ final class manual extends base {
         }
 
         foreach ($userids as $userid) {
-            $user = $DB->get_record('user', ['id' => $userid, 'deleted' => 0], '*', MUST_EXIST);
+            $user = $DB->get_record('user', ['id' => $userid, 'deleted' => 0, 'confirmed' => 1]);
+            if (!$user || isguestuser($user)) {
+                // Only real active users can be assigned.
+                continue;
+            }
             if ($DB->record_exists('tool_mucertify_assignment', ['certificationid' => $certification->id, 'userid' => $user->id])) {
                 // One assignment per certification only.
                 continue;

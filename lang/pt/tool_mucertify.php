@@ -137,6 +137,7 @@ $string['history_upload_columns_info'] = 'Indique o que cada coluna contém. Lin
 $string['history_upload_counts'] = 'Prontos a importar: {$a->imported}. Ignorados: {$a->skipped}. Problemas: {$a->error}.';
 $string['history_upload_done'] = 'Períodos de certificação importados: {$a->imported}. Utilizadores atribuídos: {$a->assigned}. Ignorados: {$a->skipped}.';
 $string['history_upload_error_ambiguous'] = 'Mais do que um utilizador corresponde a "{$a}".';
+$string['history_upload_error_archived'] = 'A atribuição do utilizador está arquivada.';
 $string['history_upload_error_assigned'] = 'O utilizador já está atribuído.';
 $string['history_upload_error_columntwice'] = 'Cada significado de coluna só pode ser utilizado uma vez.';
 $string['history_upload_error_columnunknown'] = 'Este significado de coluna não é conhecido.';

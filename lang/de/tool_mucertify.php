@@ -137,6 +137,7 @@ $string['history_upload_columns_info'] = 'Geben Sie an, was jede Spalte enthält
 $string['history_upload_counts'] = 'Bereit zum Import: {$a->imported}. Übersprungen: {$a->skipped}. Probleme: {$a->error}.';
 $string['history_upload_done'] = 'Importierte Zertifizierungszeiträume: {$a->imported}, zugewiesene Nutzer/innen: {$a->assigned}, übersprungen: {$a->skipped}.';
 $string['history_upload_error_ambiguous'] = 'Mehr als ein/e Nutzer/in entspricht „{$a}“.';
+$string['history_upload_error_archived'] = 'Die Zuweisung der Person ist archiviert.';
 $string['history_upload_error_assigned'] = 'Die Nutzerin/der Nutzer ist bereits zugewiesen.';
 $string['history_upload_error_columntwice'] = 'Jede Spaltenbedeutung kann nur einmal verwendet werden.';
 $string['history_upload_error_columnunknown'] = 'Diese Spaltenbedeutung ist nicht bekannt.';

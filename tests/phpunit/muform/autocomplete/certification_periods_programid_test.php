@@ -337,4 +337,31 @@ final class certification_periods_programid_test extends \advanced_testcase {
         $value = (string)$program2->id;
         $this->assertSame('Program 2', $source->labels([$value])[$value] ?? null);
     }
+
+    public function test_constructor_capabilities(): void {
+        /** @var \tool_mucertify_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_mucertify');
+        $certification1 = $generator->create_certification([]);
+        $syscontext = \context_system::instance();
+
+        $user1 = $this->getDataGenerator()->create_user();
+        $user2 = $this->getDataGenerator()->create_user();
+        $user3 = $this->getDataGenerator()->create_user();
+        $editrole = $this->getDataGenerator()->create_role();
+        assign_capability('tool/mucertify:edit', CAP_ALLOW, $editrole, $syscontext);
+        role_assign($editrole, $user1->id, $syscontext->id);
+        $adminrole = $this->getDataGenerator()->create_role();
+        assign_capability('tool/mucertify:admin', CAP_ALLOW, $adminrole, $syscontext);
+        role_assign($adminrole, $user2->id, $syscontext->id);
+
+        // Settings forms require edit capability, adding of periods requires admin capability.
+        $this->setUser($user1);
+        new certification_periods_programid((int)$certification1->id);
+        $this->setUser($user2);
+        new certification_periods_programid((int)$certification1->id);
+
+        $this->setUser($user3);
+        $this->expectException(\required_capability_exception::class);
+        new certification_periods_programid((int)$certification1->id);
+    }
 }

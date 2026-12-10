@@ -48,7 +48,10 @@ final class certification_periods_programid extends \tool_mulib\muform\autocompl
         global $DB;
         $this->certification = $DB->get_record('tool_mucertify_certification', ['id' => $certificationid], '*', MUST_EXIST);
         $this->context = \context::instance_by_id($this->certification->contextid);
-        require_capability('tool/mucertify:edit', $this->context);
+        if (!has_capability('tool/mucertify:admin', $this->context)) {
+            // Admin capability is required for adding of periods, edit capability for settings.
+            require_capability('tool/mucertify:edit', $this->context);
+        }
     }
 
     #[\Override]
