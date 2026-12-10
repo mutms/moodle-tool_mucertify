@@ -37,6 +37,7 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
 ### Fixed
 
+- deleting of certification assignments did not remove program allocations until the next cron run
 - adding of certification periods failed for users with _tool/mucertify:admin_ capability only
   and was possible in archived certifications and assignments
 - certification history upload imported periods into archived assignments

@@ -721,7 +721,7 @@ final class manual_test extends \advanced_testcase {
         /** @var \tool_muprog_generator $programgenerator */
         $programgenerator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
 
-        $program1 = $programgenerator->create_program();
+        $program1 = $programgenerator->create_program(['sources' => 'mucertify']);
         $program2 = $programgenerator->create_program();
         $user1 = $this->getDataGenerator()->create_user();
         $user2 = $this->getDataGenerator()->create_user();
@@ -744,12 +744,17 @@ final class manual_test extends \advanced_testcase {
         manual::assign_users($certification->id, $source->id, [$user1->id, $user2->id]);
         $assignment = $DB->get_record('tool_mucertify_assignment', ['userid' => $user1->id, 'certificationid' => $certification->id], '*', MUST_EXIST);
         $this->assertCount(1, $DB->get_records('tool_mucertify_period', ['userid' => $user1->id, 'certificationid' => $certification->id]));
+        $this->assertTrue($DB->record_exists('tool_muprog_allocation', ['programid' => $program1->id, 'userid' => $user1->id]));
+        $this->assertTrue($DB->record_exists('tool_muprog_allocation', ['programid' => $program1->id, 'userid' => $user2->id]));
 
         manual::assignment_delete($certification, $source, $assignment);
         $this->assertCount(0, $DB->get_records('tool_mucertify_assignment', ['userid' => $user1->id, 'certificationid' => $certification->id]));
         $this->assertCount(0, $DB->get_records('tool_mucertify_period', ['userid' => $user1->id, 'certificationid' => $certification->id]));
         $this->assertCount(1, $DB->get_records('tool_mucertify_assignment', ['userid' => $user2->id, 'certificationid' => $certification->id]));
         $this->assertCount(1, $DB->get_records('tool_mucertify_period', ['userid' => $user2->id, 'certificationid' => $certification->id]));
+        // Program allocation is removed immediately.
+        $this->assertFalse($DB->record_exists('tool_muprog_allocation', ['programid' => $program1->id, 'userid' => $user1->id]));
+        $this->assertTrue($DB->record_exists('tool_muprog_allocation', ['programid' => $program1->id, 'userid' => $user2->id]));
     }
 
     public function test_render_status_details(): void {

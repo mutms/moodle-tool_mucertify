@@ -522,6 +522,9 @@ abstract class base {
 
         $trans->allow_commit();
 
+        // Remove program allocations of deleted periods now, do not wait for cron.
+        \tool_muprog\local\source\mucertify::sync_certifications($certification->id, $assignment->userid);
+
         // Notification cannot be done in transaction due to MDL-86370.
         if ($user && !$skipnotify) {
             \tool_mucertify\local\notification\unassignment::notify_now($user, $certification, $source, $assignment);
