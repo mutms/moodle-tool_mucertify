@@ -723,4 +723,43 @@ final class cohort_test extends \advanced_testcase {
         $this->assertTrue($DB->record_exists('tool_mucertify_assignment', ['certificationid' => $certification1->id, 'userid' => $user1->id]));
         $this->assertTrue($DB->record_exists('tool_mucertify_period', ['certificationid' => $certification1->id, 'userid' => $user1->id]));
     }
+
+    public function test_fix_assignments_events(): void {
+        global $DB;
+
+        /** @var \tool_mucertify_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_mucertify');
+        /** @var \tool_muprog_generator $programgenerator */
+        $programgenerator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+
+        $program1 = $programgenerator->create_program();
+        $user1 = $this->getDataGenerator()->create_user();
+        $cohort1 = $this->getDataGenerator()->create_cohort();
+        cohort_add_member($cohort1->id, $user1->id);
+        $certification1 = $generator->create_certification([
+            'sources' => ['cohort' => ['cohortids' => [$cohort1->id]]],
+            'programid1' => $program1->id,
+        ]);
+        cohort::fix_assignments(null, null);
+        $assignment = $DB->get_record('tool_mucertify_assignment', ['certificationid' => $certification1->id, 'userid' => $user1->id], '*', MUST_EXIST);
+
+        cohort_remove_member($cohort1->id, $user1->id);
+        $sink = $this->redirectEvents();
+        $this->assertTrue(cohort::fix_assignments(null, null));
+        $events = array_values(array_filter($sink->get_events(), fn($e) => $e instanceof \tool_mucertify\event\assignment_archived));
+        $sink->close();
+        $this->assertCount(1, $events);
+        $this->assertSame((int)$assignment->id, (int)$events[0]->objectid);
+        $this->assertSame((int)$user1->id, (int)$events[0]->relateduserid);
+        $this->assertSame('1', $DB->get_field('tool_mucertify_assignment', 'archived', ['id' => $assignment->id]));
+
+        cohort_add_member($cohort1->id, $user1->id);
+        $sink = $this->redirectEvents();
+        $this->assertTrue(cohort::fix_assignments(null, null));
+        $events = array_values(array_filter($sink->get_events(), fn($e) => $e instanceof \tool_mucertify\event\assignment_restored));
+        $sink->close();
+        $this->assertCount(1, $events);
+        $this->assertSame((int)$assignment->id, (int)$events[0]->objectid);
+        $this->assertSame('0', $DB->get_field('tool_mucertify_assignment', 'archived', ['id' => $assignment->id]));
+    }
 }

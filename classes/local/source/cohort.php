@@ -184,15 +184,18 @@ final class cohort extends base {
         $lastcertification = null;
         $lastsource = null;
         foreach ($rs as $record) {
+            if ($lastcertification && $lastcertification->id == $record->id) {
+                $certification = $lastcertification;
+            } else {
+                $certification = $DB->get_record('tool_mucertify_certification', ['id' => $record->id], '*', MUST_EXIST);
+                $lastcertification = $certification;
+            }
             if ($record->assignmentid) {
                 $DB->set_field('tool_mucertify_assignment', 'archived', 0, ['id' => $record->assignmentid]);
+                $assignment = $DB->get_record('tool_mucertify_assignment', ['id' => $record->assignmentid], '*', MUST_EXIST);
+                \tool_mucertify\event\assignment_restored::create_from_assignment($certification, $assignment)->trigger();
+                $updated = true;
             } else {
-                if ($lastcertification && $lastcertification->id == $record->id) {
-                    $certification = $lastcertification;
-                } else {
-                    $certification = $DB->get_record('tool_mucertify_certification', ['id' => $record->id], '*', MUST_EXIST);
-                    $lastcertification = $certification;
-                }
                 if ($lastsource && $lastsource->id == $record->sourceid) {
                     $source = $lastsource;
                 } else {
@@ -220,7 +223,7 @@ final class cohort extends base {
         $now = time();
         $params['now1'] = $now;
         $params['now2'] = $now;
-        $sql = "SELECT ca.id
+        $sql = "SELECT ca.*
                   FROM {tool_mucertify_assignment} ca
                   JOIN {tool_mucertify_source} s ON s.certificationid = ca.certificationid AND s.type = 'cohort' AND s.id = ca.sourceid
                   JOIN {tool_mucertify_certification} c ON c.id = ca.certificationid
@@ -232,14 +235,23 @@ final class cohort extends base {
                              WHERE cm.userid = ca.userid AND psc.sourceid = s.id
                        )
                        $certificationselect $userselect
-              ORDER BY ca.id ASC";
-        $rs = $DB->get_recordset_sql($sql, $params);
-        foreach ($rs as $ca) {
+              ORDER BY ca.certificationid ASC, ca.id ASC";
+        $assignments = $DB->get_records_sql($sql, $params);
+        $lastcertification = null;
+        foreach ($assignments as $ca) {
+            if ($lastcertification && $lastcertification->id == $ca->certificationid) {
+                $certification = $lastcertification;
+            } else {
+                $certification = $DB->get_record('tool_mucertify_certification', ['id' => $ca->certificationid], '*', MUST_EXIST);
+                $lastcertification = $certification;
+            }
             // NOTE: it is expected that program allocation fixing is executed right after this method.
             $DB->set_field('tool_mucertify_assignment', 'archived', 1, ['id' => $ca->id]);
+            $ca->archived = '1';
+            \tool_mucertify\event\assignment_archived::create_from_assignment($certification, $ca)->trigger();
             $updated = true;
         }
-        $rs->close();
+        unset($assignments);
 
         return $updated;
     }
