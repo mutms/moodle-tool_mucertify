@@ -564,4 +564,30 @@ final class certificate_test extends \advanced_testcase {
         $this->assertNull($period5->certificateissueid);
         $this->assertNull($period6->certificateissueid);
     }
+
+    public function test_cron_no_writes(): void {
+        global $DB;
+
+        if (!\tool_mucertify\local\certificate::is_available()) {
+            $this->markTestSkipped('tool_certificate not available');
+        }
+
+        /** @var \tool_mucertify_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_mucertify');
+        /** @var \tool_muprog_generator $programgenerator */
+        $programgenerator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+
+        $program1 = $programgenerator->create_program();
+        $user1 = $this->getDataGenerator()->create_user();
+        $user2 = $this->getDataGenerator()->create_user();
+        $certification1 = $generator->create_certification(['programid1' => $program1->id, 'sources' => ['manual' => []]]);
+        $source1 = $DB->get_record('tool_mucertify_source', ['type' => 'manual', 'certificationid' => $certification1->id], '*', MUST_EXIST);
+        manual::assign_users($certification1->id, $source1->id, [$user1->id, $user2->id]);
+        $this->assertSame(2, $DB->count_records('tool_mucertify_period', ['certificationid' => $certification1->id, 'certificateissueid' => null]));
+
+        // Periods without certificates are not updated.
+        $writes = $DB->perf_get_writes();
+        \tool_mucertify\local\certificate::cron();
+        $this->assertSame($writes, $DB->perf_get_writes());
+    }
 }

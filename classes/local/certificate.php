@@ -156,7 +156,7 @@ final class certificate {
                   FROM {tool_mucertify_period} cp
                   JOIN {tool_mucertify_certification} c ON c.id = cp.certificationid
              LEFT JOIN {tool_certificate_issues} i ON i.id = cp.certificateissueid
-                 WHERE c.templateid = :templateid AND i.id IS NULL";
+                 WHERE c.templateid = :templateid AND cp.certificateissueid IS NOT NULL AND i.id IS NULL";
         $params = ['templateid' => $event->objectid];
         $periodids = $DB->get_fieldset_sql($sql, $params);
         foreach ($periodids as $periodid) {
@@ -201,7 +201,7 @@ final class certificate {
                   FROM {tool_mucertify_period} cp
                   JOIN {tool_mucertify_certification} c ON c.id = cp.certificationid
              LEFT JOIN {tool_certificate_issues} i ON i.id = cp.certificateissueid
-                 WHERE i.id IS NULL";
+                 WHERE cp.certificateissueid IS NOT NULL AND i.id IS NULL";
         $periodids = $DB->get_fieldset_sql($sql, []);
         foreach ($periodids as $periodid) {
             $DB->set_field('tool_mucertify_period', 'certificateissueid', null, ['id' => $periodid]);
