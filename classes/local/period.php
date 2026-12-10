@@ -709,16 +709,29 @@ final class period {
                  WHERE a.archived = 0 AND c.archived = 0 AND u.deleted = 0
                        AND p.timecertified IS NULL AND p.timerevoked IS NULL
                        AND p.timewindowstart <= $now AND (p.timewindowend IS NULL OR p.timewindowend > $now)
-                       AND p.userid = :userid AND p.programid = :programid";
+                       AND p.userid = :userid AND p.programid = :programid
+              ORDER BY p.id ASC";
         $params = [
             'userid' => $allocation->userid,
             'programid' => $program->id,
         ];
-        $period = $DB->get_record_sql($sql, $params);
-
-        if (!$period) {
-            return;
+        // Program completion satisfies all open periods that use the program,
+        // the period may use any allocation of the user in the program.
+        $periods = $DB->get_records_sql($sql, $params);
+        foreach ($periods as $period) {
+            self::certify_completed_period($period, $now);
         }
+    }
+
+    /**
+     * Certify period after program completion.
+     *
+     * @param stdClass $period
+     * @param int $now
+     * @return void
+     */
+    private static function certify_completed_period(stdClass $period, int $now): void {
+        global $DB;
 
         $certification = $DB->get_record(
             'tool_mucertify_certification',

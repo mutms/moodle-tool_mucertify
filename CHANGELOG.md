@@ -37,6 +37,7 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
 ### Fixed
 
+- program completion certified only one period when the program was used in more certification periods
 - certificate cron updated all certification periods without a certificate on each run
 - deleting of certification assignments did not remove program allocations until the next cron run
 - adding of certification periods failed for users with _tool/mucertify:admin_ capability only

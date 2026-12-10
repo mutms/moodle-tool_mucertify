@@ -1045,6 +1045,46 @@ final class period_test extends \advanced_testcase {
         $this->assertSame('0', $period2->recertifiable);
     }
 
+    public function test_allocation_completed_shared_program(): void {
+        global $DB;
+
+        /** @var \tool_mucertify_generator $generator */
+        $generator = $this->getDataGenerator()->get_plugin_generator('tool_mucertify');
+        /** @var \tool_muprog_generator $programgenerator */
+        $programgenerator = $this->getDataGenerator()->get_plugin_generator('tool_muprog');
+
+        $program1 = $programgenerator->create_program(['sources' => 'mucertify']);
+        $top1 = program::load_content($program1->id);
+        $user1 = $this->getDataGenerator()->create_user();
+        $data = [
+            'sources' => ['manual' => []],
+            'programid1' => $program1->id,
+            'recertify' => null,
+        ];
+        $certification1 = $generator->create_certification($data);
+        $source1 = $DB->get_record('tool_mucertify_source', ['type' => 'manual', 'certificationid' => $certification1->id], '*', MUST_EXIST);
+        $certification2 = $generator->create_certification($data);
+        $source2 = $DB->get_record('tool_mucertify_source', ['type' => 'manual', 'certificationid' => $certification2->id], '*', MUST_EXIST);
+        manual::assign_users($certification1->id, $source1->id, [$user1->id], ['timewindowstart' => time() - 100]);
+        manual::assign_users($certification2->id, $source2->id, [$user1->id], ['timewindowstart' => time() - 100]);
+        $allocation = $DB->get_record('tool_muprog_allocation', ['programid' => $program1->id, 'userid' => $user1->id], '*', MUST_EXIST);
+        $period1 = $DB->get_record('tool_mucertify_period', ['certificationid' => $certification1->id, 'userid' => $user1->id], '*', MUST_EXIST);
+        $period2 = $DB->get_record('tool_mucertify_period', ['certificationid' => $certification2->id, 'userid' => $user1->id], '*', MUST_EXIST);
+        $this->assertNull($period1->timecertified);
+        $this->assertNull($period2->timecertified);
+
+        // One program completion certifies both certifications.
+        \tool_muprog\local\allocation::update_item_completion((object)[
+            'allocationid' => $allocation->id,
+            'itemid' => $top1->get_id(),
+            'timecompleted' => time(),
+            'evidencetimecompleted' => time(),
+            'evidencedetails' => 'test',
+        ]);
+        $this->assertNotNull($DB->get_field('tool_mucertify_period', 'timecertified', ['id' => $period1->id]));
+        $this->assertNotNull($DB->get_field('tool_mucertify_period', 'timecertified', ['id' => $period2->id]));
+    }
+
     public function test_allocation_completed(): void {
         global $DB;
 
