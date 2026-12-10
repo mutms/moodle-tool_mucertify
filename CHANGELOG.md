@@ -37,6 +37,8 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 
 ### Fixed
 
+- viewing of user assignment could create duplicate recertification periods when running concurrently with cron,
+  recertification periods are created in cron only
 - cohort assignment sync did not trigger assignment archived and restored events
 - program completion certified only one period when the program was used in more certification periods
 - certificate cron updated all certification periods without a certificate on each run

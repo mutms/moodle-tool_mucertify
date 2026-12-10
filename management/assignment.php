@@ -63,8 +63,7 @@ $PAGE->set_docs_path('https://github.com/mutms/moodle-tool_mucertify/wiki/Certif
 /** @var \tool_mucertify\output\management\renderer $managementoutput */
 $managementoutput = $PAGE->get_renderer('tool_mucertify', 'management');
 
-// Refresh user certification data just in case.
-\tool_mucertify\local\period::process_recertifications($assignment->certificationid, $assignment->userid);
+// Refresh user program allocations just in case, recertifications are created in cron only.
 \tool_muprog\local\source\mucertify::sync_certifications($assignment->certificationid, $assignment->userid);
 $assignment = $DB->get_record('tool_mucertify_assignment', ['id' => $assignment->id], '*', MUST_EXIST);
 
