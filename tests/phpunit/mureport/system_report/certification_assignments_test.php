@@ -119,7 +119,7 @@ final class certification_assignments_test extends \advanced_testcase {
     }
 
     public function test_fullname_formatters(): void {
-        $column = certification_assignments::make_inspector()->get_selector_columns('auser:fullname')['auser:fullname'];
+        $column = certification_assignments::make_definition()->get_selector_columns('auser:fullname')['auser:fullname'];
         $this->assertSame('assignmentlink', $column->get_default_formatter_id());
         $this->assertSame(
             ['fullname', 'link', 'picturelink', 'picturelinkstatus', 'assignmentlink'],
