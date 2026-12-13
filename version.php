@@ -30,16 +30,16 @@ defined('MOODLE_INTERNAL') || die();
 
 /** @var stdClass $plugin */
 $plugin->component = 'tool_mucertify';
-$plugin->version = 2026121253;
+$plugin->version = 2026121453;
 $plugin->requires = 2026091600;
 $plugin->supported = [503, 503];
 
 $plugin->release = 'v5.3.2.01';
 
 $plugin->dependencies = [
-    'tool_mulib' => 2026121253,
-    'enrol_muprog' => 2026120553,
-    'tool_muprog' => 2026120553,
-    'tool_mucatalog' => 2026120553,
-    'tool_mureport' => 2026120553,
+    'tool_mulib' => 2026121453,
+    'enrol_muprog' => 2026121453,
+    'tool_muprog' => 2026121453,
+    'tool_mucatalog' => 2026121453,
+    'tool_mureport' => 2026121453,
 ];
