@@ -300,7 +300,7 @@ abstract class base {
         $sourceclass::after_update($oldsource, $data, $source);
 
         $sourceclass::fix_assignments($certification->id, null);
-        \tool_muprog\local\source\mucertify::sync_certifications($certification->id, null);
+        \tool_mucertify\local\certification::request_allocations_sync((int)$certification->id);
 
         return $source;
     }

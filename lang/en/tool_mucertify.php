@@ -387,7 +387,6 @@ $string['tabusers'] = 'Users';
 $string['tabvisibility'] = 'Catalogue visibility';
 $string['tagarea_tool_mucertify_certification'] = 'Certifications';
 $string['taskcron'] = 'Certification cron task';
-$string['tasktriggercertificate'] = 'Trigger certificate issuing cron asap';
 $string['untildate'] = 'Expiration';
 $string['updatecertificatetemplate'] = 'Update certificate template';
 $string['updaterecertification'] = 'Update re-certification';

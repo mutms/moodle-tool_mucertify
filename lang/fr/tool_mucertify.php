@@ -390,7 +390,6 @@ $string['tabusers'] = 'Utilisateurs';
 $string['tabvisibility'] = 'Visibilité dans le catalogue';
 $string['tagarea_tool_mucertify_certification'] = 'Certifications';
 $string['taskcron'] = 'Tâche cron des certifications';
-$string['tasktriggercertificate'] = 'Déclencher dès que possible le cron de délivrance des certificats';
 $string['untildate'] = 'Échéance';
 $string['updatecertificatetemplate'] = 'Modifier le modèle de certificat';
 $string['updaterecertification'] = 'Modifier la recertification';

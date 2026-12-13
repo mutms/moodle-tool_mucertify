@@ -59,11 +59,11 @@ class cron extends \core\task\scheduled_task {
         $trace->output('notification_manager::trigger_notifications');
         \tool_mucertify\local\notification_manager::trigger_notifications(null, null);
 
-        $trace->output('period::process_recertifications');
-        \tool_mucertify\local\period::process_recertifications(null, null);
+        $trace->output('period::cron');
+        \tool_mucertify\local\period::cron($trace);
 
         $trace->output('certificate::cron');
-        \tool_mucertify\local\certificate::cron();
+        \tool_mucertify\local\certificate::cron($trace);
 
         $trace->output('util::cleanup_uploaded_data');
         \tool_mucertify\local\util::cleanup_uploaded_data();

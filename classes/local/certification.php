@@ -309,7 +309,7 @@ final class certification {
         \tool_mucertify\event\certification_updated::create_from_certification($certification)->trigger();
 
         \tool_mucertify\local\assignment::fix_assignment_sources($certification->id, null);
-        \tool_muprog\local\source\mucertify::sync_certifications($certification->id, null);
+        self::request_allocations_sync((int)$certification->id);
 
         return $certification;
     }
@@ -479,7 +479,7 @@ final class certification {
         \tool_mucertify\event\certification_archived::create_from_certification($certification)->trigger();
 
         \tool_mucertify\local\assignment::fix_assignment_sources($certification->id, null);
-        \tool_muprog\local\source\mucertify::sync_certifications($certification->id, null);
+        self::request_allocations_sync((int)$certification->id);
 
         return $certification;
     }
@@ -512,7 +512,7 @@ final class certification {
         \tool_mucertify\event\certification_restored::create_from_certification($certification)->trigger();
 
         \tool_mucertify\local\assignment::fix_assignment_sources($certification->id, null);
-        \tool_muprog\local\source\mucertify::sync_certifications($certification->id, null);
+        self::request_allocations_sync((int)$certification->id);
 
         return $certification;
     }
@@ -692,9 +692,18 @@ final class certification {
         \tool_mucertify\event\certification_updated::create_from_certification($certification)->trigger();
 
         \tool_mucertify\local\assignment::fix_assignment_sources($certification->id, null);
-        \tool_muprog\local\source\mucertify::sync_certifications($certification->id, null);
+        self::request_allocations_sync((int)$certification->id);
 
         return $certification;
+    }
+
+    /**
+     * Request sync of program allocations of all certification users.
+     *
+     * @param int $certificationid
+     */
+    public static function request_allocations_sync(int $certificationid): void {
+        \core\di::get(\tool_mulib\mutask_requests::class)->process(\tool_mucertify\mutask\allocations::class, $certificationid);
     }
 
     /**
@@ -728,6 +737,10 @@ final class certification {
         $trans->allow_commit();
 
         \tool_mucertify\event\certification_updated::create_from_certification($certification)->trigger();
+
+        if ($templateid) {
+            certificate::request_certificates_sync((int)$certification->id, null);
+        }
 
         return $certification;
     }
@@ -784,7 +797,7 @@ final class certification {
         \tool_mucertify\event\certification_deleted::create_from_certification($certification)->trigger();
 
         // Deal with leftover program allocations.
-        \tool_muprog\local\source\mucertify::sync_certifications($certification->id, null);
+        self::request_allocations_sync((int)$certification->id);
     }
 
     /**

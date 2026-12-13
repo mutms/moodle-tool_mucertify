@@ -30,6 +30,9 @@ The format of this change log follows the advice given at [Keep a CHANGELOG](htt
 - assignment and history uploads are wizards that accept pasted data and show a dry run,
   rows with problems block the upload unless they are skipped
 - reports have an always visible filter bar, the standard filters form is available as Advanced filtering
+- certification certificates are issued shortly after certification instead of waiting for the next cron run
+- recertification periods are created separately for each certification, problems in one certification
+  do not stop recertifications in other certifications
 
 ### Security
 

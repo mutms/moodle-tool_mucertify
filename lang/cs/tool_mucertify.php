@@ -386,7 +386,6 @@ $string['tabusers'] = 'Uživatelé';
 $string['tabvisibility'] = 'Viditelnost v katalogu';
 $string['tagarea_tool_mucertify_certification'] = 'Certifikace';
 $string['taskcron'] = 'Úloha cronu pro certifikace';
-$string['tasktriggercertificate'] = 'Spustit cron vydávání certifikátů co nejdříve';
 $string['untildate'] = 'Vypršení platnosti';
 $string['updatecertificatetemplate'] = 'Upravit šablonu certifikátu';
 $string['updaterecertification'] = 'Upravit recertifikaci';

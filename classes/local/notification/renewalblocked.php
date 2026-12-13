@@ -74,7 +74,7 @@ final class renewalblocked extends base {
             $params['userid'] = $user->id;
         }
         $params['now'] = time();
-        $params['cutoff'] = time() - DAYSECS * 90; // Same as in period::process_recertifications().
+        $params['cutoff'] = time() - DAYSECS * 90; // Same as in period::process_recertifications() and period::cron().
 
         // Periods waiting for recertification with program that was already used in another period of user.
         $sql = "SELECT cp.*

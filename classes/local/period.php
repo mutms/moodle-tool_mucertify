@@ -809,11 +809,7 @@ final class period {
         \tool_mucertify\event\period_certified::create_from_period($certification, $assignment, $period)->trigger();
 
         if (certificate::is_available() && $certification->templateid) {
-            // Make sure the certificate is generated asap.
-            $asynctask = new \tool_mucertify\task\trigger_certificate();
-            $asynctask->set_custom_data('');
-            $asynctask->set_userid(get_admin()->id);
-            \core\task\manager::queue_adhoc_task($asynctask, true);
+            certificate::request_certificates_sync((int)$certification->id, (int)$assignment->userid);
         }
     }
 
@@ -1017,6 +1013,28 @@ final class period {
         } else {
             return get_string('recertifyifexpired', 'tool_mucertify');
         }
+    }
+
+    /**
+     * Create due recertification periods via advanced tasks, one task per certification.
+     *
+     * @param \progress_trace|null $trace
+     */
+    public static function cron(?\progress_trace $trace = null): void {
+        global $DB;
+
+        $sql = "SELECT DISTINCT cp.certificationid
+                  FROM {tool_mucertify_period} cp
+                  JOIN {tool_mucertify_certification} c ON c.id = cp.certificationid AND c.archived = 0
+                 WHERE cp.timerevoked IS NULL AND cp.recertifiable = 1 AND cp.timecertified IS NOT NULL
+                       AND cp.timeuntil - c.recertify < :now
+                       AND cp.timeuntil > :cutoff
+              ORDER BY cp.certificationid ASC";
+        $params = ['now' => time(), 'cutoff' => time() - DAYSECS * 90];
+        foreach ($DB->get_fieldset_sql($sql, $params) as $certificationid) {
+            \tool_mucertify\mutask\recertifications::queue((int)$certificationid);
+        }
+        \tool_mucertify\mutask\recertifications::dequeue(null, $trace);
     }
 
     /**

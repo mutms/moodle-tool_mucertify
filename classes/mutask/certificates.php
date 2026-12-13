@@ -16,31 +16,30 @@
 
 // phpcs:disable moodle.Files.BoilerplateComment.CommentEndedTooSoon
 
-namespace tool_mucertify\task;
+namespace tool_mucertify\mutask;
+
+use tool_mucertify\local\certificate;
 
 /**
- * Certification certificate issuing task.
+ * Issuing of certification certificates, items are certifications, subitems are users.
  *
  * @package    tool_mucertify
- * @copyright  2023 Open LMS (https://www.openlms.net/)
- * @copyright  2025 Petr Skoda
- * @author     Petr Skoda
+ * @copyright  2026 Petr Skoda
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class trigger_certificate extends \core\task\adhoc_task {
-    /**
-     * Name for this task.
-     *
-     * @return string
-     */
-    public function get_name() {
-        return get_string('tasktriggercertificate', 'tool_mucertify');
+final class certificates extends \tool_mulib\mutask {
+    #[\Override]
+    public static function is_idempotent(): bool {
+        return true;
     }
 
-    /**
-     * Run task for all certificate stuff.
-     */
-    public function execute() {
-        \tool_mucertify\local\certificate::cron();
+    #[\Override]
+    public static function get_subitem_limit(): ?int {
+        return 100;
+    }
+
+    #[\Override]
+    protected function execute(int $itemid, ?int $subitemid, ?array $data, \progress_trace $trace): ?array {
+        return ['issued' => certificate::issue_pending($itemid, $subitemid)];
     }
 }

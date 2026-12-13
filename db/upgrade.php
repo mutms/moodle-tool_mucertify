@@ -222,5 +222,12 @@ function xmldb_tool_mucertify_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026120653, 'tool', 'mucertify');
     }
 
+    if ($oldversion < 2026121253) {
+        // Certificates are issued by advanced tasks now, remove queued instances of deleted ad-hoc task.
+        $DB->delete_records('task_adhoc', ['classname' => '\\tool_mucertify\\task\\trigger_certificate']);
+
+        upgrade_plugin_savepoint(true, 2026121253, 'tool', 'mucertify');
+    }
+
     return true;
 }
