@@ -1031,10 +1031,11 @@ final class period {
                        AND cp.timeuntil > :cutoff
               ORDER BY cp.certificationid ASC";
         $params = ['now' => time(), 'cutoff' => time() - DAYSECS * 90];
+        $manager = \core\di::get(\tool_mulib\mutask_manager::class);
         foreach ($DB->get_fieldset_sql($sql, $params) as $certificationid) {
-            \tool_mucertify\mutask\recertifications::queue((int)$certificationid);
+            $manager->queue_idempotent(\tool_mucertify\mutask\recertifications::class, (int)$certificationid);
         }
-        \tool_mucertify\mutask\recertifications::dequeue(null, $trace);
+        $manager->dequeue(\tool_mucertify\mutask\recertifications::class, null, $trace);
     }
 
     /**

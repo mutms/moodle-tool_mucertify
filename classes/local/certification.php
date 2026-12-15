@@ -703,7 +703,7 @@ final class certification {
      * @param int $certificationid
      */
     public static function request_allocations_sync(int $certificationid): void {
-        \core\di::get(\tool_mulib\mutask_requests::class)->process(\tool_mucertify\mutask\allocations::class, $certificationid);
+        \core\di::get(\tool_mulib\mutask_manager::class)->process_idempotent(\tool_mucertify\mutask\allocations::class, $certificationid);
     }
 
     /**

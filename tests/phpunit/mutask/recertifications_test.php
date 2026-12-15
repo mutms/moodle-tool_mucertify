@@ -18,6 +18,7 @@
 
 namespace tool_mucertify\phpunit\mutask;
 
+use tool_mulib\mutask_manager;
 use tool_mucertify\mutask\recertifications;
 use tool_mucertify\local\period;
 use tool_mucertify\local\source\manual;
@@ -82,7 +83,7 @@ final class recertifications_test extends \advanced_testcase {
 
         // Only certifications with due recertifications are queued.
         period::cron();
-        $this->assertFalse(recertifications::is_pending($certification1->id));
+        $this->assertFalse(\core\di::get(mutask_manager::class)->is_pending(recertifications::class, $certification1->id));
         $this->assertSame(2, $DB->count_records('tool_mucertify_period', ['certificationid' => $certification1->id]));
         $this->assertSame(1, $DB->count_records('tool_mucertify_period', ['certificationid' => $certification2->id]));
         $this->assertSame(1, $DB->count_records_select(
@@ -92,8 +93,8 @@ final class recertifications_test extends \advanced_testcase {
         ));
 
         // Repeated runs do not create more periods.
-        recertifications::queue($certification1->id);
-        $result = recertifications::dequeue();
+        \core\di::get(mutask_manager::class)->queue_idempotent(recertifications::class, $certification1->id);
+        $result = \core\di::get(mutask_manager::class)->dequeue(recertifications::class);
         $this->assertSame(1, $result->executed);
         $this->assertSame(2, $DB->count_records('tool_mucertify_period', ['certificationid' => $certification1->id]));
     }

@@ -159,7 +159,7 @@ final class certificate {
      * @param int|null $userid null means all users
      */
     public static function request_certificates_sync(int $certificationid, ?int $userid): void {
-        \core\di::get(\tool_mulib\mutask_requests::class)->process(\tool_mucertify\mutask\certificates::class, $certificationid, $userid);
+        \core\di::get(\tool_mulib\mutask_manager::class)->process_idempotent(\tool_mucertify\mutask\certificates::class, $certificationid, $userid);
     }
 
     /**
@@ -261,9 +261,10 @@ final class certificate {
                        AND cp.timecertified IS NOT NULL AND cp.timerevoked IS NULL
               ORDER BY c.id ASC";
         $certificationids = $DB->get_fieldset_sql($sql, []);
+        $manager = \core\di::get(\tool_mulib\mutask_manager::class);
         foreach ($certificationids as $certificationid) {
-            \tool_mucertify\mutask\certificates::queue((int)$certificationid);
+            $manager->queue_idempotent(\tool_mucertify\mutask\certificates::class, (int)$certificationid);
         }
-        \tool_mucertify\mutask\certificates::dequeue(null, $trace);
+        $manager->dequeue(\tool_mucertify\mutask\certificates::class, null, $trace);
     }
 }

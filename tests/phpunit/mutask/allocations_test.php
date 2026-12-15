@@ -18,6 +18,7 @@
 
 namespace tool_mucertify\phpunit\mutask;
 
+use tool_mulib\mutask_manager;
 use tool_mucertify\mutask\allocations;
 use tool_mucertify\local\source\manual;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -57,28 +58,28 @@ final class allocations_test extends \advanced_testcase {
         manual::assign_users($certification1->id, $source1->id, [$user1->id]);
         $allocation1 = $DB->get_record('tool_muprog_allocation', ['programid' => $program1->id, 'userid' => $user1->id]);
         $this->assertSame('0', $allocation1->archived);
-        allocations::dequeue();
+        \core\di::get(mutask_manager::class)->dequeue(allocations::class);
 
         // Certification-wide changes are synced via the task.
         \tool_mucertify\local\certification::archive($certification1->id);
-        $this->assertTrue(allocations::is_pending($certification1->id));
-        $this->assertFalse(allocations::is_pending($certification2->id));
+        $this->assertTrue(\core\di::get(mutask_manager::class)->is_pending(allocations::class, $certification1->id));
+        $this->assertFalse(\core\di::get(mutask_manager::class)->is_pending(allocations::class, $certification2->id));
         $this->assertSame('0', $DB->get_field('tool_muprog_allocation', 'archived', ['id' => $allocation1->id]));
 
-        $result = allocations::dequeue();
+        $result = \core\di::get(mutask_manager::class)->dequeue(allocations::class);
         $this->assertSame(1, $result->executed);
         $this->assertSame(0, $result->failed);
         $this->assertSame('1', $DB->get_field('tool_muprog_allocation', 'archived', ['id' => $allocation1->id]));
-        $this->assertFalse(allocations::is_pending($certification1->id));
+        $this->assertFalse(\core\di::get(mutask_manager::class)->is_pending(allocations::class, $certification1->id));
 
         \tool_mucertify\local\certification::restore($certification1->id);
-        allocations::dequeue();
+        \core\di::get(mutask_manager::class)->dequeue(allocations::class);
         $this->assertSame('0', $DB->get_field('tool_muprog_allocation', 'archived', ['id' => $allocation1->id]));
 
         // Deleted certification allocations are removed.
         \tool_mucertify\local\certification::delete($certification1->id);
         $this->assertTrue($DB->record_exists('tool_muprog_allocation', ['id' => $allocation1->id]));
-        allocations::dequeue();
+        \core\di::get(mutask_manager::class)->dequeue(allocations::class);
         $this->assertFalse($DB->record_exists('tool_muprog_allocation', ['id' => $allocation1->id]));
     }
 }
